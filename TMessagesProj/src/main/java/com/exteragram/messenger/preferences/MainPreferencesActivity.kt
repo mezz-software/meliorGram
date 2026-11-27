@@ -55,7 +55,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         FORUM,
         CROWDIN,
         COMMUNITY,
-        SOURCE_CODE;
+        SOURCE_CODE,
+        UPSTREAM;
 
         val id: Int = ordinal + 1
     }
@@ -108,7 +109,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
                 .setLinkAlias("chat", this)
         )
         items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
-        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
+        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", linkAlias = "sourceCode"))
+        items.add(uButton(PreferenceItem.UPSTREAM, getString(R.string.SignaletUpstream), R.drawable.msg_delete, showDivider = false))
         items.add(UItem.asShadow())
     }
 
@@ -133,7 +135,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
                 }
             }
             PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
-            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/sergo-linux/exteraGram/tree/client")
+            PreferenceItem.UPSTREAM -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
     }
 

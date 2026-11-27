@@ -104,6 +104,8 @@
     <application
         android:name=".ApplicationLoader"
         android:label="@string/exteraAppName"
+        android:icon="@drawable/ic_signalet"
+        android:roundIcon="@drawable/ic_signalet"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
         android:backupAgent=".BackupAgent"

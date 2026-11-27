@@ -12,7 +12,8 @@
 -->
 
 <resources>
-    <string name="exteraAppName" translatable="false">exteraGram</string>
+    <string name="exteraAppName" translatable="false">Signalet</string>
+    <string name="SignaletUpstream">На базе exteraGram</string>
     <string name="Preferences">Настройки exteraGram</string>
 
     <!-- Главное меню -->
