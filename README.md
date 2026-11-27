@@ -1,21 +1,9 @@
-<p align="center">
-  <img src="TMessagesProj/src/main/res-appicons/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="exteraGram">
-</p>
+<h1 align="center">meliorGram</h1>
 
-<h1 align="center">exteraGram</h1>
+meliorGram is a third-party Telegram client for Android by Mezz Software, based on
+[exteraGram](https://github.com/exteraSquad/exteraGram).
 
-<p align="center">
-  A third-party Telegram client for Android, built on the
-  <a href="https://github.com/DrKLO/Telegram">official sources</a>.
-</p>
-
-<p align="center">
-  <a href="https://t.me/exteraGram"><img src="https://img.shields.io/badge/Channel-Telegram-blue.svg" alt="Channel"></a>
-  <a href="https://t.me/exteraChat"><img src="https://img.shields.io/badge/Chat-Telegram-blue.svg" alt="Chat"></a>
-  <a href="https://t.me/exteraReleases"><img src="https://img.shields.io/badge/Download-Telegram-blue.svg" alt="Download"></a>
-  <a href="https://crowdin.com/project/exteralocales"><img src="https://img.shields.io/badge/Translate-Crowdin-green.svg" alt="Crowdin"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-orange.svg" alt="License"></a>
-</p>
+See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it adds
 
@@ -24,7 +12,7 @@
 - Material You themes, icon packs and alternative app icons.
 - A long list of interface and chat options that the official client does not have.
 
-Releases are published in [@exteraReleases](https://t.me/exteraReleases).
+The Android development branch is `client`.
 
 ## Editions
 
@@ -41,7 +29,7 @@ ARM build. `beta` is a universal ARM build with beta naming.
 ### Requirements
 
 - Android Studio with support for Android Gradle Plugin 9.1, or just JDK 17 and the command line
-- Android SDK 36 and NDK 29.0.14206865
+- Android SDK 37, Build Tools 36.0.0 and NDK 29.0.14206865
 - Python 3.11 for the `full` flavor, on `PATH` as `python3.11` or set as `python.build` in
   `local.properties`
 
@@ -49,7 +37,7 @@ ARM build. `beta` is a universal ARM build with beta naming.
 
 1. Clone the repository with its submodules:
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git
+   git clone --branch client --recursive --shallow-submodules https://github.com/sergo-linux/exteraGram.git
    ```
    If you cloned without `--recursive`:
    ```bash
@@ -75,8 +63,12 @@ ARM build. `beta` is a universal ARM build with beta naming.
    ```bash
    ./gradlew :TMessagesProj:assembleFullArm64Debug
    ```
+   For a first ARM64 build without the plugin runtime, use `:TMessagesProj:assembleLiteArm64Debug`.
    The APK appears in `TMessagesProj/build/outputs/apk/`. Other variants follow the same pattern:
    `assembleLiteArm64Release`, `assembleFullAfatRelease`, `assembleFullBetaDebug`.
+
+Firebase is optional. To enable Firebase services, place a `google-services.json` for
+`com.melior.gram` in `TMessagesProj/`. This local file is ignored by Git.
 
 A `full` build compiles the plugins SDK from `plugins-pysdk/` and downloads a prebuilt plugin
 analyzer from GitHub; the analyzer is cached in `Tools/temp` for offline builds.

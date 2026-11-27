@@ -12,8 +12,9 @@
 -->
 
 <resources>
-    <string name="exteraAppName" translatable="false">Signalet</string>
-    <string name="SignaletUpstream">Based on exteraGram</string>
+    <string name="exteraAppName" translatable="false">meliorGram</string>
+    <string name="MeliorSettings">Melior Settings</string>
+    <string name="MeliorUpstream">Based on exteraGram</string>
     <string name="Preferences">exteraGram Preferences</string>
 
     <!-- Main Menu -->

@@ -54,6 +54,7 @@ import com.exteragram.messenger.utils.network.RemoteUtils;
 import com.exteragram.messenger.utils.system.AppProcess;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GooglePlayServicesUtil;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
@@ -497,6 +498,9 @@ public class ApplicationLoader extends Application implements Provider {
     private static FirebaseCrashlytics firebaseCrashlytics;
 
     private void initFirebase() {
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            return;
+        }
         AndroidUtilities.runOnUIThread(() -> {
             firebaseAnalytics = FirebaseAnalytics.getInstance(this);
             firebaseCrashlytics = FirebaseCrashlytics.getInstance();

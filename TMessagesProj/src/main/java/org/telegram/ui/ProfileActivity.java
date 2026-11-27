@@ -14837,7 +14837,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (IconManager.INSTANCE.isBasePackOnly(IconPackType.DEFAULT))
                             textCell.setImageLeft(23);
                     } else if (position == exteraRow) {
-                        textCell.setTextAndIcon(LocaleController.getString(R.string.Preferences), R.drawable.extera_outline, true);
+                        textCell.setTextAndIcon(LocaleController.getString(R.string.MeliorSettings), R.drawable.ic_melior_placeholder, true);
                     } else if (position == notificationRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.NotificationsAndSounds), R.drawable.msg2_notifications, true);
                     } else if (position == privacyRow) {

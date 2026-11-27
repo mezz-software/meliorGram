@@ -64,7 +64,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
             }
         };
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        imageView.setImageResource(R.drawable.ic_signalet);
+        imageView.setImageResource(R.drawable.ic_melior_placeholder);
         addView(imageView, LayoutHelper.createLinear(72, 72, Gravity.CENTER | Gravity.TOP, 0, 28, 0, 0));
 
         titleTextView = new TextView(context);

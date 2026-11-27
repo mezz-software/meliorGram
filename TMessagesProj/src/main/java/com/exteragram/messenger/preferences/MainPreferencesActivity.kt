@@ -27,7 +27,6 @@ import com.exteragram.messenger.useSystemIconShape
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.formatPluralString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.NotificationCenter
@@ -38,7 +37,6 @@ import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
-import org.telegram.ui.LaunchActivity
 import org.telegram.ui.community.CommunitySheet
 import java.util.ArrayList
 
@@ -64,7 +62,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     private lateinit var headerSettingsCell: HeaderSettingsCell
     private var communityRequested = false
 
-    override fun getTitle(): String = getString(R.string.Preferences)
+    override fun getTitle(): String = getString(R.string.MeliorSettings)
     override fun needHideTitle(): Boolean = true
 
     override fun onFragmentCreate(): Boolean {
@@ -110,7 +108,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         )
         items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", linkAlias = "sourceCode"))
-        items.add(uButton(PreferenceItem.UPSTREAM, getString(R.string.SignaletUpstream), R.drawable.msg_delete, showDivider = false))
+        items.add(uButton(PreferenceItem.UPSTREAM, getString(R.string.MeliorUpstream), R.drawable.msg_delete, showDivider = false))
         items.add(UItem.asShadow())
     }
 
@@ -118,7 +116,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         if (item.id <= 0 || item.id > PreferenceItem.entries.size) return
         val clickedItem = PreferenceItem.entries[item.id - 1]
         when (clickedItem) {
-            PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
+            PreferenceItem.HEADER_CELL -> Unit
             PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
             PreferenceItem.APPEARANCE_CATEGORY -> presentFragment(AppearancePreferencesActivity())
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
