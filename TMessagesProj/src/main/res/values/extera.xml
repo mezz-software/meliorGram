@@ -14,6 +14,9 @@
 <resources>
     <string name="exteraAppName" translatable="false">meliorGram</string>
     <string name="MeliorSettings">Melior Settings</string>
+    <string name="MeliorBadgePreview">Badge preview</string>
+    <string name="MeliorBadgeSupporter">meliorGram Supporter</string>
+    <string name="MeliorBadgeDeveloper">meliorGram Developer</string>
     <string name="MeliorUpstream">Based on exteraGram</string>
     <string name="Preferences">exteraGram Preferences</string>
 

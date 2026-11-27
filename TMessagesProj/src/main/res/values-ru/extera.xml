@@ -14,6 +14,9 @@
 <resources>
     <string name="exteraAppName" translatable="false">meliorGram</string>
     <string name="MeliorSettings">Настройки Melior</string>
+    <string name="MeliorBadgePreview">Предпросмотр значков</string>
+    <string name="MeliorBadgeSupporter">Саппортер meliorGram</string>
+    <string name="MeliorBadgeDeveloper">Разработчик meliorGram</string>
     <string name="MeliorUpstream">На базе exteraGram</string>
     <string name="Preferences">Настройки exteraGram</string>
 
