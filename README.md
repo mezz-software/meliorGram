@@ -54,11 +54,10 @@ ARM build. `beta` is a universal ARM build with beta naming.
    SIGNING_KEY_STORE_PASSWORD = keystore-password
    ```
    Get your own `APP_ID` and `APP_HASH` at <https://core.telegram.org/api/obtaining_api_id> and a
-   Maps key in the [Google Cloud console](https://console.cloud.google.com/google/maps-apis/credentials).
+   Maps key, if needed, in the [Google Cloud console](https://console.cloud.google.com/google/maps-apis/credentials).
    Do not ship builds with someone else's keys.
-3. [Generate a signing key](https://developer.android.com/studio/publish/app-signing#generate-key)
-   and save the keystore as `TMessagesProj/config/exteraGram.jks`. Debug builds are signed with it
-   too.
+3. For release builds, [generate a signing key](https://developer.android.com/studio/publish/app-signing#generate-key)
+   and save the keystore as `TMessagesProj/config/exteraGram.jks`. Debug builds use Gradle's debug key.
 4. Build:
    ```bash
    ./gradlew :TMessagesProj:assembleFullArm64Debug

@@ -13,6 +13,7 @@
 
 <resources>
     <string name="exteraAppName" translatable="false">meliorGram</string>
+    <string name="MeliorVersion">meliorGram %1$s от Mezz Software</string>
     <string name="MeliorSettings">Настройки Melior</string>
     <string name="MeliorBadgePreview">Предпросмотр значков</string>
     <string name="MeliorBadgeSupporter">Саппортер meliorGram</string>

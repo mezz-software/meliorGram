@@ -93,8 +93,9 @@ android {
     }
 
     Properties localProperties = new Properties()
-    if (project.rootProject.file('API_KEYS').exists()) {
-        localProperties.load(project.rootProject.file('API_KEYS').newDataInputStream())
+    def apiKeysFile = rootProject.file(providers.gradleProperty('meliorApiKeysFile').getOrElse('API_KEYS'))
+    if (apiKeysFile.isFile()) {
+        apiKeysFile.withInputStream { localProperties.load(it) }
     }
 
     defaultConfig {
@@ -102,7 +103,8 @@ android {
         versionCode = Integer.parseInt(APP_VERSION_CODE)
         minSdkVersion 24
         targetSdkVersion 36
-        versionName = APP_VERSION_NAME
+        versionName = MELIOR_VERSION_NAME
+        buildConfigField 'String', 'MELIOR_VERSION_NAME', "\"${MELIOR_VERSION_NAME}\""
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
@@ -114,7 +116,7 @@ android {
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
 
         // Google Console: https://console.cloud.google.com/google/maps-apis/credentials
-        resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API")
+        resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API", "")
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
         multiDexEnabled = true
@@ -181,7 +183,7 @@ android {
         debug {
             debuggable false
             jniDebuggable false
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true

@@ -21,7 +21,6 @@ import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
-import com.exteragram.messenger.preferences.components.BadgePreviewCell
 import com.exteragram.messenger.preferences.components.CommunityCardCell
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
@@ -54,8 +53,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         FORUM,
         CROWDIN,
         COMMUNITY,
-        SOURCE_CODE,
-        UPSTREAM;
+        SOURCE_CODE;
 
         val id: Int = ordinal + 1
     }
@@ -63,7 +61,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     private lateinit var headerSettingsCell: HeaderSettingsCell
     private var communityRequested = false
 
-    override fun getTitle(): String = getString(R.string.MeliorSettings)
+    override fun getTitle(): String = getString(R.string.Preferences)
     override fun needHideTitle(): Boolean = true
 
     override fun onFragmentCreate(): Boolean {
@@ -95,11 +93,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
         items.add(UItem.asShadow())
 
-        items.add(UItem.asHeader(getString(R.string.MeliorBadgePreview)))
-        items.add(BadgePreviewCell.Factory.of(R.drawable.melior_badge_supporter, getString(R.string.MeliorBadgeSupporter)))
-        items.add(BadgePreviewCell.Factory.of(R.drawable.melior_badge_developer, getString(R.string.MeliorBadgeDeveloper)))
-        items.add(UItem.asShadow())
-
         items.add(UItem.asHeader(getString(R.string.Links)))
         val community = findCommunity()
         val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
@@ -113,8 +106,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
                 .setLinkAlias("chat", this)
         )
         items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
-        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", linkAlias = "sourceCode"))
-        items.add(uButton(PreferenceItem.UPSTREAM, getString(R.string.MeliorUpstream), R.drawable.msg_delete, showDivider = false))
+        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
         items.add(UItem.asShadow())
     }
 
@@ -139,8 +131,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
                 }
             }
             PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
-            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/sergo-linux/exteraGram/tree/client")
-            PreferenceItem.UPSTREAM -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
     }
 

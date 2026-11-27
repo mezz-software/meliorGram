@@ -104,8 +104,8 @@
     <application
         android:name=".ApplicationLoader"
         android:label="@string/exteraAppName"
-        android:icon="@drawable/ic_melior_placeholder"
-        android:roundIcon="@drawable/ic_melior_placeholder"
+        android:icon="@mipmap/melior_launcher"
+        android:roundIcon="@mipmap/melior_launcher"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
         android:backupAgent=".BackupAgent"

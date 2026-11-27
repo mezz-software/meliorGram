@@ -19,6 +19,10 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.ImageView;
@@ -27,9 +31,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.pm.PackageInfoCompat;
 
 import com.exteragram.messenger.preferences.utils.IconShapeHelper;
+import com.exteragram.messenger.utils.ui.MonetUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -54,6 +60,16 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
 
+        Drawable arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground).mutate();
+        Theme.ThemeInfo theme = Theme.getActiveTheme();
+        int color = ContextCompat.getColor(context, R.color.ic_background);
+
+        if (theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            color = MonetUtils.getColor(theme.isDark() ? "a2_800" : "a1_100");
+            arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground_solid).mutate();
+            arrow.setColorFilter(new PorterDuffColorFilter(MonetUtils.getColor(theme.isDark() ? "a1_200" : "a1_700"), PorterDuff.Mode.MULTIPLY));
+        }
+
         imageView = new RLottieImageView(context) {
             @Override
             public void draw(@NonNull Canvas canvas) {
@@ -63,15 +79,16 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
                 canvas.restore();
             }
         };
+        imageView.setBackgroundColor(color);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        imageView.setImageResource(R.drawable.ic_melior_placeholder);
+        imageView.setImageDrawable(arrow);
         addView(imageView, LayoutHelper.createLinear(72, 72, Gravity.CENTER | Gravity.TOP, 0, 28, 0, 0));
 
         titleTextView = new TextView(context);
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-        titleTextView.setText(LocaleController.getString(R.string.exteraAppName));
+        titleTextView.setText(LocaleController.getString(R.string.Preferences));
         titleTextView.setLines(1);
         titleTextView.setMaxLines(1);
         titleTextView.setSingleLine(true);

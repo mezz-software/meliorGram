@@ -53,7 +53,7 @@ public class BuildVars {
 
     static {
         BUILD_VERSION = BuildConfig.VERSION_CODE;
-        BUILD_VERSION_STRING = BuildConfig.VERSION_NAME;
+        BUILD_VERSION_STRING = BuildConfig.BUILD_VERSION_STRING;
 
         // Obtain your own APP_ID at https://core.telegram.org/api/obtaining_api_id
         EXTERA_APP_ID = BuildConfig.APP_ID;

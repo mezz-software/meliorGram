@@ -13,6 +13,7 @@
 
 <resources>
     <string name="exteraAppName" translatable="false">meliorGram</string>
+    <string name="MeliorVersion">meliorGram %1$s by Mezz Software</string>
     <string name="MeliorSettings">Melior Settings</string>
     <string name="MeliorBadgePreview">Badge preview</string>
     <string name="MeliorBadgeSupporter">meliorGram Supporter</string>
