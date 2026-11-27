@@ -17,11 +17,11 @@ package com.exteragram.messenger.preferences
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
-import androidx.core.content.ContextCompat
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
+import com.exteragram.messenger.preferences.components.BadgePreviewCell
 import com.exteragram.messenger.preferences.components.CommunityCardCell
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
@@ -35,10 +35,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBar
-import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Components.ItemOptions
-import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.community.CommunitySheet
@@ -64,8 +61,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     }
 
     private lateinit var headerSettingsCell: HeaderSettingsCell
-    private lateinit var supporterBadgePreview: TextCell
-    private lateinit var developerBadgePreview: TextCell
     private var communityRequested = false
 
     override fun getTitle(): String = getString(R.string.MeliorSettings)
@@ -83,8 +78,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
 
     override fun createView(context: Context): View {
         headerSettingsCell = HeaderSettingsCell(context)
-        supporterBadgePreview = createBadgePreview(context, R.string.MeliorBadgeSupporter, R.drawable.melior_badge_supporter, true)
-        developerBadgePreview = createBadgePreview(context, R.string.MeliorBadgeDeveloper, R.drawable.melior_badge_developer, false)
         fragmentView = super.createView(context)
         if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
         requestCommunity()
@@ -103,8 +96,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.MeliorBadgePreview)))
-        items.add(UItem.asCustom(supporterBadgePreview, LayoutHelper.WRAP_CONTENT))
-        items.add(UItem.asCustom(developerBadgePreview, LayoutHelper.WRAP_CONTENT))
+        items.add(BadgePreviewCell.Factory.of(R.drawable.melior_badge_supporter, getString(R.string.MeliorBadgeSupporter)))
+        items.add(BadgePreviewCell.Factory.of(R.drawable.melior_badge_developer, getString(R.string.MeliorBadgeDeveloper)))
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
@@ -123,14 +116,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", linkAlias = "sourceCode"))
         items.add(uButton(PreferenceItem.UPSTREAM, getString(R.string.MeliorUpstream), R.drawable.msg_delete, showDivider = false))
         items.add(UItem.asShadow())
-    }
-
-    private fun createBadgePreview(context: Context, titleRes: Int, iconRes: Int, divider: Boolean): TextCell {
-        return TextCell(context, resourceProvider).apply {
-            val icon = requireNotNull(ContextCompat.getDrawable(context, iconRes))
-            setTextAndIcon(getString(titleRes), icon, divider)
-            setColors(-1, Theme.key_windowBackgroundWhiteBlackText)
-        }
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
