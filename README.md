@@ -1,28 +1,30 @@
-<h1 align="center">meliorGram</h1>
+# meliorGram
 
-meliorGram is a third-party Telegram client for Android by Mezz Software, based on
-[exteraGram](https://github.com/exteraSquad/exteraGram).
+An unofficial Telegram client for Android by Mezz Software, based on
+[exteraGram](https://github.com/exteraSquad/exteraGram). The Android application ID is
+`com.melior.gram`.
 
-See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+See the [changelog](CHANGELOG.md) for changes and the [roadmap](ROADMAP.md) for development plans.
 
-## What it adds
+## Interface and plugins
 
-- Plugins written in Python that can hook into the app, with their own settings and an SDK
-  ([`plugins-pysdk`](plugins-pysdk/README.md)).
-- Material You themes, icon packs and alternative app icons.
-- A long list of interface and chat options that the official client does not have.
-
-The Android development branch is `client`.
+- **meliorGram Preferences** sits alongside exteraGram Preferences in Settings.
+- The app supports themes, icon packs and alternate launcher icons.
+- The Full build uses the existing exteraGram plugin engine and
+  [Python SDK](plugins-pysdk/README.md).
+- Classic mode is in development. Its reference is
+  [Telegram Android 12.3.1](https://github.com/DrKLO/Telegram/commit/d7deedfa33ddfa51c72a5634d1f07ad2d7ad58a4),
+  the published build before the February 2026 Android redesign.
 
 ## Editions
 
 | Flavor | What is inside                                              | ABIs                                  |
 |--------|-------------------------------------------------------------|---------------------------------------|
-| `full` | Everything, including the Python runtime and plugins        | `armeabi-v7a`, `arm64-v8a`            |
-| `lite` | The same client without Python, plugins and method hooking  | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` |
+| `full` | Android client with the exteraGram plugin engine and Python runtime | `armeabi-v7a`, `arm64-v8a` |
+| `lite` | Android client only | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` |
 
-The second flavor dimension picks the ABI: `armv7`, `arm64`, `x86`, `x64`, or `afat` for a universal
-ARM build. `beta` is a universal ARM build with beta naming.
+The second flavor dimension selects an ABI. Use `arm64` for a 64-bit ARM device or
+`afat` for a universal ARM build. `beta` is a universal ARM build with beta naming.
 
 ## Building
 
@@ -37,7 +39,7 @@ ARM build. `beta` is a universal ARM build with beta naming.
 
 1. Clone the repository with its submodules:
    ```bash
-   git clone --branch client --recursive --shallow-submodules https://github.com/sergo-linux/exteraGram.git
+   git clone --branch client --recursive --shallow-submodules https://github.com/sergo-linux/meliorGram.git
    ```
    If you cloned without `--recursive`:
    ```bash
@@ -63,8 +65,8 @@ ARM build. `beta` is a universal ARM build with beta naming.
    ./gradlew :TMessagesProj:assembleFullArm64Debug
    ```
    For a first ARM64 build without the plugin runtime, use `:TMessagesProj:assembleLiteArm64Debug`.
-   The APK appears in `TMessagesProj/build/outputs/apk/`. Other variants follow the same pattern:
-   `assembleLiteArm64Release`, `assembleFullAfatRelease`, `assembleFullBetaDebug`.
+   The APK appears in `TMessagesProj/build/outputs/apk/`. Other variants include
+   `assembleLiteArm64Release`, `assembleFullAfatRelease` and `assembleFullBetaDebug`.
 
 Firebase is optional. To enable Firebase services, place a `google-services.json` for
 `com.melior.gram` in `TMessagesProj/`. This local file is ignored by Git.
