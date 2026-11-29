@@ -4,6 +4,9 @@ An unofficial Telegram client for Android by Mezz Software, based on
 [exteraGram](https://github.com/exteraSquad/exteraGram). The Android application ID is
 `com.melior.gram`.
 
+Thanks to the [exteraGram team and contributors](https://github.com/exteraSquad/exteraGram)
+for the Android client, icon packs, and plugin engine that meliorGram builds on.
+
 See the [changelog](CHANGELOG.md) for changes and the [roadmap](ROADMAP.md) for development plans.
 
 ## Interface and plugins
@@ -39,7 +42,7 @@ The second flavor dimension selects an ABI. Use `arm64` for a 64-bit ARM device 
 
 1. Clone the repository with its submodules:
    ```bash
-   git clone --branch client --recursive --shallow-submodules https://github.com/sergo-linux/meliorGram.git
+   git clone --branch client --recursive --shallow-submodules https://github.com/mezz-software/meliorGram.git
    ```
    If you cloned without `--recursive`:
    ```bash
