@@ -69,7 +69,7 @@ public final class ProfileUiHelper {
     }
 
     public static boolean isMaterial3Style() {
-        return ExteraConfig.getNewProfileActionsStyle();
+        return ExteraConfig.materialProfileActionsStyle();
     }
 
     public static int getBandHeight() {

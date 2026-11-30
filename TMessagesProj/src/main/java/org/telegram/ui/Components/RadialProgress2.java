@@ -163,7 +163,7 @@ public class RadialProgress2 implements Drawable.Callback {
 
     @Keep
     public void setStyle(int style) {
-        if (!ExteraConfig.getNewLoadingStyle() && style != STYLE_LEGACY) {
+        if (!ExteraConfig.materialLoadingStyle() && style != STYLE_LEGACY) {
             style = STYLE_LEGACY;
         }
         if (this.style == style) return;
@@ -889,7 +889,7 @@ public class RadialProgress2 implements Drawable.Callback {
 
         Canvas targetCanvas = ((drawMiniIcon || circleCrossfadeColorKey >= 0) && miniDrawCanvas != null) ? miniDrawCanvas : canvas;
 
-        boolean useMaterial3 = ExteraConfig.getNewLoadingStyle() && isMaterial3Style();
+        boolean useMaterial3 = ExteraConfig.materialLoadingStyle() && isMaterial3Style();
         float progress = getProgress();
         int miniIcon = miniMediaActionDrawable.getCurrentIcon();
         boolean drawMaterial3Progress = useMaterial3 && ((!drawMiniIcon && iconIsCancel(currentIcon) || drawMiniIcon && iconIsCancel(miniIcon)) || (progress > changePercent && progress < 1f && (drawMiniIcon && miniIcon == MediaActionDrawable.ICON_DOWNLOAD || !drawMiniIcon && currentIcon == MediaActionDrawable.ICON_DOWNLOAD)));

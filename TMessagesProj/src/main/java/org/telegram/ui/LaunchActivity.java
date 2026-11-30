@@ -91,6 +91,7 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.OneShotPreDrawListener;
 
 import com.exteragram.messenger.messageexport.ChatScreenshotExportBridge;
 import com.exteragram.messenger.ExteraConfig;
@@ -98,6 +99,7 @@ import com.exteragram.messenger.export.ui.ExportProgressSheet;
 import com.exteragram.messenger.export.ui.ExportUiHelper;
 import com.exteragram.messenger.player.PlayerLauncher;
 import com.exteragram.messenger.drawer.DrawerContainer;
+import com.exteragram.messenger.drawer.MainMenuHelper;
 import com.exteragram.messenger.feed.ui.FeedActivity;
 import com.exteragram.messenger.icons.ExteraResources;
 import com.exteragram.messenger.icons.IconManager;
@@ -462,6 +464,30 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private FrameMetricsOverlayView frameMetricsOverlayView;
     // private RefreshRateController refreshRateController;
 
+    private int appliedSplashTheme;
+
+    private void updateSplashTheme() {
+        if (Build.VERSION.SDK_INT < 31) {
+            return;
+        }
+        final Theme.ThemeInfo previous = Theme.getPreviousTheme();
+        final Theme.ThemeInfo theme = previous != null ? previous : Theme.getActiveTheme();
+        final int style = switch (theme.getKey()) {
+            case "Blue" -> R.style.Theme_MeliorSplash_Classic;
+            case "Day" -> R.style.Theme_MeliorSplash_Day;
+            case "Dark Blue" -> R.style.Theme_MeliorSplash_Dark;
+            case "Night" -> R.style.Theme_MeliorSplash_Night;
+            case "Arctic Blue" -> R.style.Theme_MeliorSplash_Arctic;
+            case "Monet Light" -> R.style.Theme_MeliorSplash_MonetLight;
+            case "Monet Dark" -> R.style.Theme_MeliorSplash_MonetDark;
+            default -> theme.isDark() ? R.style.Theme_MeliorSplash_Night : R.style.Theme_MeliorSplash_Day;
+        };
+        if (appliedSplashTheme != style) {
+            getSplashScreen().setSplashScreenTheme(style);
+            appliedSplashTheme = style;
+        }
+    }
+
     private void updateTaskDescription() {
         final int primaryColor = Theme.getColor(Theme.key_actionBarDefault) | 0xff000000;
         try {
@@ -515,13 +541,18 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTheme(R.style.Theme_TMessages);
-        getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
+        final int startupBackground = Theme.getColor(Theme.key_windowBackgroundWhite) | 0xff000000;
+        getWindow().setBackgroundDrawable(new ColorDrawable(startupBackground));
         getWindow().setFormat(PixelFormat.OPAQUE);
 
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture);
         flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= 31) {
+            getSplashScreen().setOnExitAnimationListener(android.window.SplashScreenView::remove);
+            updateSplashTheme();
+        }
         updateTaskDescription();
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
@@ -542,6 +573,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         frameLayout.setClipToPadding(false);
         frameLayout.setClipChildren(false);
         setContentView(frameLayout);
+        OneShotPreDrawListener.add(frameLayout, () -> frameLayout.post(
+                () -> getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable())));
         rootAnimatedInsetsListener = new WindowAnimatedInsetsProvider(frameLayout);
         PipCoordinator.getInstance().onActivityCreate(this, createActivityVisibilityController(false));
 
@@ -682,6 +715,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 break;
                             case "settings": {
                                 args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                                args.putBoolean("melior_classic_settings", ExteraConfig.getMeliorLegacyInterface());
                                 ProfileActivity settings = new ProfileActivity(args);
                                 actionBarLayout.addFragmentToStack(settings);
                                 settings.restoreSelfArgs(savedInstanceState);
@@ -3382,7 +3416,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 BaseFragment fragment;
                 boolean closePrevious = false;
                 if (open_settings == 1) {
-                    fragment = new SettingsActivity();
+                    fragment = MainMenuHelper.createSettingsFragment(currentAccount);
                 } else if (open_settings == 2) {
                     fragment = new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC);
                 } else if (open_settings == 3) {
@@ -6323,70 +6357,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
-        if (!"com.exteragram.messenger".equals(getPackageName())) {
-            return;
-        }
-        if (!force) {
-            long now = System.currentTimeMillis();
-            if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)
-                    || Math.abs(now - ExteraConfig.getUpdateScheduleTimestamp()) < TimeUnit.HOURS.toMillis(1)) {
-                return;
-            }
-        }
-        SharedConfig.lastUpdateCheckTime = System.currentTimeMillis();
-        SharedConfig.saveConfig();
-        final int accountNum = currentAccount;
-        UpdaterUtils.getAppUpdate((response, error) -> {
-            if (response != null) {
-                final TLRPC.TL_help_appUpdate res = response;
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.version.equals(res.version) && !force && !res.can_not_skip) {
-                        return;
-                    }
-                    final boolean newVersionAvailable = SharedConfig.setNewAppVersionAvailable(res);
-
-                    if (newVersionAvailable) {
-                        if (res.can_not_skip) {
-                            showUpdateActivity(accountNum, res, false);
-                        } else {
-                            ApplicationLoader.applicationLoaderInstance.showUpdateAppPopup(LaunchActivity.this, res, accountNum);
-                            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
-                        }
-                    } else {
-                        BaseFragment fragment = getLastFragment();
-
-                        if (SharedConfig.pendingAppUpdate != null) {
-                            SharedConfig.pendingAppUpdate = null;
-                            SharedConfig.saveConfig();
-                            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
-                        }
-
-                        if (progress != null) {
-                            progress.end();
-                        }
-
-                        if (fragment != null && force) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.YourVersionIsLatest)).show();
-                        }
-                    }
-                });
-            } else if (error != null) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (progress != null) {
-                        progress.end();
-                    }
-                    if (BuildVars.DEBUG_PRIVATE_VERSION) {
-                        BaseFragment fragment = getLastFragment();
-                        if (fragment != null) {
-                            BulletinFactory.of(fragment).showForError(error);
-                        }
-                    }
-                });
-            }
-        });
-        if (progress != null) {
-            progress.init();
-        }
+        com.exteragram.messenger.updater.MeliorReleaseCheck.check(this, force, progress);
     }
 
     public void checkAppUpdateOld(boolean force, Browser.Progress progress) {
@@ -7882,6 +7853,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             fragment.showDialog(dialog);
             dialog.setCanceledOnTouchOutside(false);
         } else if (id == NotificationCenter.didSetNewTheme) {
+            updateSplashTheme();
             ThemeBind.updateAll();
             notifyThemeColorsChanged();
             Boolean nightTheme = (Boolean) args[0];

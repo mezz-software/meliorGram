@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MeliorSplash.Classic" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">#95beec</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Day" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">#ffffff</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Dark" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">#1d2733</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Night" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">#181819</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Arctic" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">#e1e9f0</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.MonetLight" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">@android:color/system_neutral1_10</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.MonetDark" parent="Theme.TMessages.Start">
+        <item name="android:windowSplashScreenBackground">@android:color/system_neutral1_900</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>

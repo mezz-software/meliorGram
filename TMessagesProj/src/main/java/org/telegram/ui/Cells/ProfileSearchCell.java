@@ -51,6 +51,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.spoilers.MeliorValueTextView;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedFloat;
@@ -535,11 +536,12 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             nameString = AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(user)));
         }
         nameString = AndroidUtilities.replaceNewLines(nameString);
+        final boolean maskPreview = ExteraConfig.getMeliorSpoilersInOtherProfiles()
+                || user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId();
         if (TextUtils.isEmpty(nameString)) {
-            if (ExteraConfig.getHidePhoneNumber()) {
-                nameString = LocaleController.getString(R.string.MobileHidden);
-            } else if (user != null && !TextUtils.isEmpty(user.phone)) {
-                nameString = PhoneFormat.getInstance().format("+" + user.phone);
+            if (user != null && !TextUtils.isEmpty(user.phone)) {
+                nameString = maskPreview && ExteraConfig.getMeliorSpoilerPhone()
+                        ? MeliorValueTextView.MASK : PhoneFormat.getInstance().format("+" + user.phone);
             } else {
                 nameString = getString(R.string.HiddenName);
             }
@@ -650,7 +652,10 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         TextPaint currentStatusPaint = Theme.dialogs_offlinePaint;
         if (chat == null || subLabel != null) {
             if (subLabel != null) {
-                statusString = subLabel;
+                String preview = subLabel.toString().trim();
+                boolean privateLabel = preview.startsWith("@") && ExteraConfig.getMeliorSpoilerUsername()
+                        || preview.startsWith("+") && ExteraConfig.getMeliorSpoilerPhone();
+                statusString = maskPreview && privateLabel ? MeliorValueTextView.MASK : subLabel;
             } else if (user != null) {
                 if (MessagesController.isSupportUser(user)) {
                     statusString = getString(R.string.SupportStatus);

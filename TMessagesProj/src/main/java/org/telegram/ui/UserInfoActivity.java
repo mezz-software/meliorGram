@@ -367,11 +367,11 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         items.add(UItem.asHeader(getString(R.string.EditAccountInfoHeader)));
         if (user != null) {
             numberRow = items.size();
-            items.add(SettingsActivity.SettingCell.Factory.of(INFO_PHONE, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_calls, PhoneFormat.getInstance().format("+" + user.phone), getString(R.string.TapToChangePhone)));
+            items.add(SettingsActivity.SettingCell.Factory.ofPersonal(INFO_PHONE, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_calls, PhoneFormat.getInstance().format("+" + user.phone), getString(R.string.PhoneMobile), ExteraConfig.getMeliorSpoilerPhone()));
         }
         usernameRow = items.size();
         if (UserObject.getPublicUsername(user) != null) {
-            items.add(SettingsActivity.SettingCell.Factory.of(INFO_USERNAME, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.filled_chatlist_mention, "@" + UserObject.getPublicUsername(user), getString(R.string.Username)));
+            items.add(SettingsActivity.SettingCell.Factory.ofPersonal(INFO_USERNAME, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.filled_chatlist_mention, "@" + UserObject.getPublicUsername(user), getString(R.string.Username), ExteraConfig.getMeliorSpoilerUsername()));
         } else {
             items.add(SettingsActivity.SettingCell.Factory.of(INFO_USERNAME, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.filled_chatlist_mention, getString(R.string.AddUsername), null));
         }
@@ -561,8 +561,10 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         } else if (item.id == BUTTON_AI) {
             presentFragment(new ChatbotsActivity());
         } else if (item.id == INFO_PHONE) {
+            if (view instanceof SettingsActivity.SettingCell cell && cell.revealPersonalValue()) return;
             presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
         } else if (item.id == INFO_USERNAME) {
+            if (view instanceof SettingsActivity.SettingCell cell && cell.revealPersonalValue()) return;
             presentFragment(new ChangeUsernameActivity());
         } else if (item.id == BUTTON_LOGOUT) {
             presentFragment(new LogoutActivity());
@@ -571,6 +573,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
 
     @Override
     protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        if (view instanceof SettingsActivity.SettingCell cell && cell.revealPersonalValue()) return true;
         final TLRPC.User user = getUserConfig().getCurrentUser();
         final String value;
         final int copiedText;

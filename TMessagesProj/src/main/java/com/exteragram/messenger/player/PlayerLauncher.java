@@ -31,7 +31,7 @@ public final class PlayerLauncher {
 
     public static BottomSheet create(Context context, Theme.ResourcesProvider resourcesProvider) {
         final MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
-        if (ExteraConfig.getNewPlayerStyle() && (playing == null || playing.isMusic())) {
+        if (ExteraConfig.materialPlayerStyle() && (playing == null || playing.isMusic())) {
             return new MusicPlayerSheet(context, resourcesProvider);
         }
         return new AudioPlayerAlert(context, resourcesProvider);

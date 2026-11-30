@@ -448,7 +448,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     private void updateSendButtonIcon() {
         sendButton.setVisibility(editing || !hasSend() ? View.GONE : View.VISIBLE);
         final SpannableStringBuilder sendButtonText = new SpannableStringBuilder(getString(R.string.Send));
-        sendButtonText.setSpan(new ColoredImageSpan(editing ? R.drawable.filled_profile_edit_24 : R.drawable.send_extera_24), 0, sendButtonText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sendButtonText.setSpan(new ColoredImageSpan(editing ? R.drawable.filled_profile_edit_24 : R.drawable.melior_send), 0, sendButtonText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sendButton.setText(sendButtonText);
     }
 

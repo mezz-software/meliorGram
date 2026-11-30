@@ -124,6 +124,8 @@ import com.exteragram.messenger.inline.InlineMathController;
 import com.exteragram.messenger.IconPackType;
 import com.exteragram.messenger.VideoMessagesCamera;
 import com.exteragram.messenger.icons.IconManager;
+import com.exteragram.messenger.preferences.MeliorDesignLayout;
+import com.exteragram.messenger.preferences.MeliorMotion;
 import com.exteragram.messenger.ai.AiConfig;
 import com.exteragram.messenger.ai.AiController;
 import com.exteragram.messenger.ai.network.Client;
@@ -633,6 +635,29 @@ public class ChatActivityEnterView extends FrameLayout implements
     private int slowModeTimer;
     private Runnable updateSlowModeRunnable;
     private SendButtonBlockedByTypingView sendButtonBlockedByTypingView;
+    // A draw-only span keeps IME composition, emoji shaping and caret measurement intact.
+    private static final class TypedGlow extends android.text.style.CharacterStyle implements android.text.NoCopySpan {
+        final int duration;
+        final int lift;
+        final View host;
+        final int accent;
+        final long start = android.os.SystemClock.uptimeMillis();
+
+        TypedGlow(View host, int accent) {
+            this.host = host;
+            this.accent = accent;
+            duration = Math.max(100, Math.min(600, ExteraConfig.getMeliorTypingDuration()));
+            lift = AndroidUtilities.dp(Math.max(0, Math.min(8, ExteraConfig.getMeliorTypingLift())));
+        }
+
+        @Override public void updateDrawState(android.text.TextPaint paint) {
+            float phase = Math.min(1f, (android.os.SystemClock.uptimeMillis() - start) / (float) duration);
+            if (phase >= 1f) return;
+            paint.setColor(androidx.core.graphics.ColorUtils.blendARGB(accent, paint.getColor(), phase));
+            paint.baselineShift -= Math.round(lift * (1f - phase));
+            host.postInvalidateOnAnimation();
+        }
+    }
     private SendButton sendButton;
     private int sendButtonBackgroundColor;
     public MessageSendPreview messageSendPreview;
@@ -787,6 +812,13 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private ChatActivity parentFragment;
+    private final int composerHeight;
+    private final boolean classicComposer;
+
+    private int sendIconResource() {
+        return classicComposer ? IconManager.INSTANCE.getIcon(R.drawable.ic_send) : R.drawable.melior_send;
+    }
+    private final int composerSideMargin;
     private long dialog_id;
     private boolean ignoreTextChange;
     private int innerTextChange;
@@ -1321,8 +1353,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             radiiRight[0] = radiiRight[1] = radiiRight[6] = radiiRight[7] = 0;
             radiiRight[2] = radiiRight[3] = radiiRight[4] = radiiRight[5] = dp(3);
 
-            micDrawable = getResources().getDrawable(R.drawable.input_mic).mutate();
-            vidDrawable = getResources().getDrawable(R.drawable.input_video).mutate();
+            micDrawable = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_mic)).mutate();
+            vidDrawable = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_video)).mutate();
 
             setWillNotDraw(false);
             updateColors();
@@ -1407,7 +1439,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             int currentSize = MeasureSpec.getSize(widthMeasureSpec);
-            int h = dp(194 + DEFAULT_HEIGHT + 12);
+            int h = dp(194 + composerHeight + 12);
             if (lastSize != currentSize) {
                 lastSize = currentSize;
                 tooltipLayout = new StaticLayout(tooltipMessage, tooltipPaint, dp(220), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, true);
@@ -1787,11 +1819,11 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
 
             lockBackgroundDrawable = factory.create(this, colorProvider);
-            lockBackgroundDrawable.setRadius(dp(DEFAULT_HEIGHT / 2f));
+            lockBackgroundDrawable.setRadius(dp(composerHeight / 2f));
             lockBackgroundDrawable.setPadding(dp(3));
 
             periodBackgroundDrawable = factory.create(this, colorProvider);
-            periodBackgroundDrawable.setRadius(dp(DEFAULT_HEIGHT / 2f));
+            periodBackgroundDrawable.setRadius(dp(composerHeight / 2f));
             periodBackgroundDrawable.setPadding(dp(3));
 
             updateColors();
@@ -2132,13 +2164,13 @@ public class ChatActivityEnterView extends FrameLayout implements
             cameraDrawable = getResources().getDrawable(R.drawable.input_video_pressed).mutate();
             ThemeBind.drawableColorFilter(this, cameraDrawable, Theme.key_chat_messagePanelVoicePressed, ChatActivityEnterView.this.resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-            sendDrawable = getResources().getDrawable(R.drawable.attach_send).mutate();
+            sendDrawable = getResources().getDrawable(sendIconResource()).mutate();
             ThemeBind.drawableColorFilter(this, sendDrawable, Theme.key_chat_messagePanelVoicePressed, ChatActivityEnterView.this.resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-            micOutline = getResources().getDrawable(R.drawable.input_mic).mutate();
+            micOutline = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_mic)).mutate();
             ThemeBind.drawableColorFilter(this, micOutline, Theme.key_glass_defaultIcon, ChatActivityEnterView.this.resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-            cameraOutline = getResources().getDrawable(R.drawable.input_video).mutate();
+            cameraOutline = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_video)).mutate();
             ThemeBind.drawableColorFilter(this, cameraOutline, Theme.key_glass_defaultIcon, ChatActivityEnterView.this.resourcesProvider, PorterDuff.Mode.MULTIPLY);
         }
 
@@ -2712,6 +2744,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     @SuppressLint("ClickableViewAccessibility")
     public ChatActivityEnterView(Activity context, SizeNotifierFrameLayout parent, ChatActivity fragment, final boolean isChat, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        classicComposer = fragment != null && ExteraConfig.getMeliorLegacyInterface();
+        composerHeight = MeliorDesignLayout.chatComposerHeight(classicComposer ? 44 : DEFAULT_HEIGHT);
+        composerSideMargin = classicComposer ? 0 : 2;
         this.resourcesProvider = resourcesProvider;
         this.isChat = isChat;
 
@@ -2771,7 +2806,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                final int height = Math.max(dp(48), getMeasuredHeight());
+                final int height = Math.max(dp(48), getMeasuredHeight())
+                    + ((MarginLayoutParams) getLayoutParams()).topMargin;
                 if (animatorInputFieldHeight.getFactor() > 0) {
                     final float toHeight = animatorInputFieldHeight.getToFactor();
                     if (Math.abs(toHeight - height) > 1f) {
@@ -2811,7 +2847,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         };
         frameLayout.setClipChildren(false);
-        textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, DEFAULT_HEIGHT, 0));
+        textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, composerHeight, 0));
 
         emojiButton = new ChatActivityEnterViewAnimatedIconView(context, 32, ChatInputIconUiHelper.getStaticIcons());
         emojiButton.setContentDescription(getString(R.string.AccDescrEmojiButton));
@@ -2873,7 +2909,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         });
         QuickTilesMenu.attachLongPressRamp(emojiButton, () -> parentFragment != null && parentFragment.getChatActivityEnterView() == this && parentFragment.canShowQuickStickers()
                 && !(ExteraConfig.getHideSendAsPeer() && delegate != null && delegate.getSendAsPeers() != null && delegate.getSendAsPeers().peers.size() > 1));
-        messageEditTextContainer.addView(emojiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, SIDE_MARGIN, 0, 0, 0));
+        messageEditTextContainer.addView(emojiButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.LEFT, composerSideMargin, 0, 0, 0));
         setEmojiButtonImage(false, false);
 
         deleteRichDraftButton = new ImageView(context);
@@ -2897,7 +2933,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 .makeRed(AlertDialog.BUTTON_POSITIVE)
                 .show();
         });
-        messageEditTextContainer.addView(deleteRichDraftButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));
+        messageEditTextContainer.addView(deleteRichDraftButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));
 
         if (isChat) {
             final int chatMode = fragment != null ? fragment.getChatMode() : -1;
@@ -2912,7 +2948,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             attachLayout.setOrientation(LinearLayout.HORIZONTAL);
             attachLayout.setEnabled(false);
             attachLayout.setClipChildren(false);
-            messageEditTextContainer.addView(attachLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, DEFAULT_HEIGHT, 0));
+            messageEditTextContainer.addView(attachLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, composerHeight, 0));
 
             if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {
                 notifyButton = new ImageView(context);
@@ -2926,7 +2962,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 notifyButton.setScaleType(ImageView.ScaleType.CENTER);
                 ThemeBind.selectorBackground(notifyButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
                 notifyButton.setVisibility(canWriteToChannel && (delegate == null || !delegate.hasScheduledMessages()) ? VISIBLE : GONE);
-                attachLayout.addView(notifyButton, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
+                attachLayout.addView(notifyButton, LayoutHelper.createLinear(composerHeight, composerHeight));
                 notifyButton.setOnClickListener(new OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -2960,7 +2996,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
             attachButton.setImageResource(R.drawable.msg_input_attach2);
             ThemeBind.selectorBackground(attachButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-            messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
+            messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT));
             attachButton.setOnClickListener(v -> {
                 if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
                     return;
@@ -2991,7 +3027,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         aiButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.colorFilter(aiButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         ThemeBind.selectorBackground(aiButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_CIRCLE_20DP, dp(16)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));
+        textFieldContainer.addView(aiButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));
         aiButton.setContentDescription(getString(R.string.AIEditor));
         ScaleStateListAnimator.apply(aiButton);
         aiButton.setOnClickListener(v -> {
@@ -3058,7 +3094,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         richButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.colorFilter(richButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         ThemeBind.selectorBackground(richButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_CIRCLE_20DP, dp(16)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        textFieldContainer.addView(richButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.RIGHT, 0, 1, 0, 0));
+        textFieldContainer.addView(richButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.TOP | Gravity.RIGHT, 0, 1, 0, 0));
         richButton.setContentDescription(getString(R.string.ArticleEditor));
         ScaleStateListAnimator.apply(richButton);
         richButton.setOnClickListener(v -> openRichEditor());
@@ -3076,7 +3112,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         sendOutlineView.setScaleType(ImageView.ScaleType.CENTER);
         sendOutlineView.setVisibility(View.GONE);
         ThemeBind.colorFilter(sendOutlineView, Theme.key_telegram_color, resourcesProvider, PorterDuff.Mode.SRC_IN);
-        textFieldContainer.addView(sendOutlineView, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
+        textFieldContainer.addView(sendOutlineView, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT));
 
         sendButtonContainer = new FrameLayout(context) {
             @Override
@@ -3136,7 +3172,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         };
         sendButtonContainer.setClipChildren(false);
         sendButtonContainer.setClipToPadding(false);
-        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, SIDE_MARGIN * 2, 0));
+        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, composerSideMargin * 2, 0));
 
         audioVideoButtonContainer = new FrameLayout(context) {
 
@@ -3391,7 +3427,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (!audioVideoButtonContainerForbidden) {
+                if (!classicComposer && !audioVideoButtonContainerForbidden) {
                     float s = 1;
                     if (expandStickersButton != null) {
                         if (expandStickersButton.getVisibility() == View.VISIBLE) {
@@ -3401,14 +3437,11 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                     final float r = dpf2(20);
                     paint.setColor(getThemedColor(Theme.key_chat_messagePanelSend));
-                    final float size = dpf2(40);
-                    float top = (getMeasuredHeight() - size) / 2f;
-                    float bottom = top + size;
-
-                    float left = getMeasuredWidth() - size;
-                    float right = getMeasuredWidth();
-
-                    backgroundRect.set(left, top, right, bottom);
+                    final float centerX = audioVideoSendButton != null
+                            ? audioVideoSendButton.getX() + audioVideoSendButton.getWidth() / 2f
+                            : getMeasuredWidth() / 2f;
+                    final float centerY = getMeasuredHeight() / 2f;
+                    backgroundRect.set(centerX - r, centerY - r, centerX + r, centerY + r);
 
                     canvas.save();
                     canvas.scale(s, s, backgroundRect.centerX(), backgroundRect.centerY());
@@ -3419,7 +3452,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         };
         audioVideoButtonContainer.setSoundEffectsEnabled(false);
-        sendButtonContainer.addView(audioVideoButtonContainer, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
+        sendButtonContainer.addView(audioVideoButtonContainer, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.RIGHT | Gravity.BOTTOM));
         audioVideoButtonContainer.setFocusable(true);
         audioVideoButtonContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
@@ -3591,17 +3624,18 @@ public class ChatActivityEnterView extends FrameLayout implements
 //            return true;
 //        });
 
-        micOutline = getResources().getDrawable(R.drawable.input_mic).mutate();
+        micOutline = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_mic)).mutate();
         ThemeBind.drawableColorFilter(this, micOutline, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-        cameraOutline = getResources().getDrawable(R.drawable.input_video).mutate();
+        cameraOutline = getResources().getDrawable(IconManager.INSTANCE.getIcon(R.drawable.input_video)).mutate();
         ThemeBind.drawableColorFilter(this, cameraOutline, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, 24, ChatInputIconUiHelper.getStaticIcons()) {
+        final int audioVideoIconSize = classicComposer ? 28 : 24;
+        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, audioVideoIconSize, ChatInputIconUiHelper.getStaticIcons()) {
             @Override
             public void draw(@NonNull Canvas canvas) {
                 if (audioVideoButtonContainerForbidden) {
-                    drawAudioVideoOutline(canvas, getCurrentState() == State.VIDEO ? cameraOutline : micOutline, getMeasuredWidth(), getMeasuredHeight());
+                    drawAudioVideoOutline(canvas, getCurrentState() == State.VIDEO ? cameraOutline : micOutline, getMeasuredWidth(), getMeasuredHeight(), dp(audioVideoIconSize));
                 } else {
                     super.draw(canvas);
                 }
@@ -3610,10 +3644,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioVideoSendButton.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 //        audioVideoSendButton.setFocusable(true);
 //        audioVideoSendButton.setAccessibilityDelegate(mediaMessageButtonsDelegate);
-        padding = dp(12f);
+        padding = dp((composerHeight - audioVideoIconSize) / 2f);
         audioVideoSendButton.setPadding(padding, padding, padding, padding);
-        audioVideoButtonContainer.addView(audioVideoSendButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
-        audioVideoSendButton.setTranslationX(dpf2(SIDE_MARGIN * 2));
+        audioVideoButtonContainer.addView(audioVideoSendButton, LayoutHelper.createFrame(composerHeight, composerHeight));
 
         cancelBotButton = new ImageView(context);
         cancelBotButton.setVisibility(INVISIBLE);
@@ -3630,7 +3663,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         cancelBotButton.setScaleY(0.1f);
         cancelBotButton.setAlpha(0.0f);
         ThemeBind.selectorBackground(cancelBotButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        sendButtonContainer.addView(cancelBotButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
+        sendButtonContainer.addView(cancelBotButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.RIGHT | Gravity.BOTTOM));
         cancelBotButton.setOnClickListener(view -> {
             String text = messageEditText != null ? messageEditText.getText().toString() : "";
             int idx = text.indexOf(' ');
@@ -3641,7 +3674,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         });
 
-        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_extera_24, resourcesProvider, true) {
+        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : sendIconResource(), resourcesProvider, !classicComposer) {
             @Override
             public boolean isInScheduleMode() {
                 return ChatActivityEnterView.this.isInScheduleMode();
@@ -3674,7 +3707,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         sendButton.setScaleX(0.1f);
         sendButton.setScaleY(0.1f);
         sendButton.setAlpha(0.0f);
-        sendButtonContainer.addView(sendButton, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
+        sendButtonContainer.addView(sendButton, LayoutHelper.createFrame(100, composerHeight, Gravity.RIGHT | Gravity.BOTTOM));
         sendButton.setOnClickListener(view -> {
             if ((messageSendPreview != null && messageSendPreview.isShowing()) || (runningAnimationAudio != null && runningAnimationAudio.isRunning()) || moveToSendStateRunnable != null) {
                 return;
@@ -3697,7 +3730,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         });
 
-        sendButtonContainer.addView(sendButtonBlockedByTypingView, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
+        sendButtonContainer.addView(sendButtonBlockedByTypingView, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.RIGHT | Gravity.BOTTOM));
 
         slowModeButton = new SlowModeBtn(context);
         slowModeButton.setTextSize(16);
@@ -3709,7 +3742,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         slowModeButton.setPadding(dp(14), 0, dp(14), 0);
         slowModeButton.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         slowModeButton.setTextColor(getThemedColor(Theme.key_glass_defaultIcon));
-        sendButtonContainer.addView(slowModeButton, LayoutHelper.createFrame(74, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        sendButtonContainer.addView(slowModeButton, LayoutHelper.createFrame(74, composerHeight, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
         slowModeButton.setOnClickListener(v -> {
             if (delegate != null) {
                 if (delegate.checkCanRemoveRestrictionsByBoosts()) {
@@ -3822,6 +3855,87 @@ public class ChatActivityEnterView extends FrameLayout implements
         return Math.max(1, count);
     }
 
+    private NumberTextView draftCounter;
+    private DraftCounterBadge draftCounterBadge;
+
+    private void updateDraftCounter(boolean visible, int characters) {
+        final MarginLayoutParams editorParams = (MarginLayoutParams) messageEditTextContainer.getLayoutParams();
+        if (!visible) {
+            if (draftCounter != null && draftCounter.getVisibility() == VISIBLE) {
+                draftCounter.setVisibility(GONE);
+                editorParams.topMargin = 0;
+                messageEditTextContainer.requestLayout();
+            }
+            return;
+        }
+        if (draftCounter == null) {
+            draftCounter = new NumberTextView(getContext());
+            draftCounter.setTextSize(13);
+            draftCounter.setTypeface(AndroidUtilities.bold());
+            draftCounter.setCenterAlign(true);
+            draftCounter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            draftCounter.setVisibility(GONE);
+            textFieldContainer.addView(draftCounter, LayoutHelper.createFrame(
+                56, 21, Gravity.TOP | Gravity.LEFT, composerSideMargin * 2 + composerHeight + 6, 1, 0, 0));
+        }
+        final boolean wasVisible = draftCounter.getVisibility() == VISIBLE;
+        if (!wasVisible) {
+            draftCounter.setVisibility(VISIBLE);
+            editorParams.topMargin = dp(24);
+            messageEditTextContainer.requestLayout();
+        }
+        draftCounter.setContentDescription(LocaleController.formatString(R.string.MeliorCharacters, characters));
+        draftCounter.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        draftCounter.setNumber(characters, wasVisible && MeliorMotion.enabled(draftCounter));
+
+        final String style = ExteraConfig.getMeliorCounterStyle();
+        if ("TEXT".equals(style)) {
+            if (draftCounter.getBackground() != null) draftCounter.setBackground(null);
+            return;
+        }
+        if (draftCounterBadge == null) draftCounterBadge = new DraftCounterBadge();
+        draftCounterBadge.surface = getThemedColor(Theme.key_windowBackgroundWhite);
+        draftCounterBadge.accent = getThemedColor(Theme.key_chat_messagePanelSend);
+        draftCounterBadge.progress = Utilities.clamp((float) characters / accountInstance.getMessagesController().getMaxMessageLength(), 1f, 0f);
+        draftCounterBadge.drawProgress = "RING".equals(style);
+        if (draftCounter.getBackground() != draftCounterBadge) draftCounter.setBackground(draftCounterBadge);
+        draftCounterBadge.invalidateSelf();
+    }
+
+    private static class DraftCounterBadge extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int surface;
+        private int accent;
+        private float progress;
+        private boolean drawProgress;
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Rect bounds = getBounds();
+            final float left = bounds.left + dp(2);
+            final float right = bounds.right - dp(2);
+            final float top = bounds.top;
+            final float bottom = bounds.bottom;
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(ColorUtils.blendARGB(surface, accent, .17f));
+            canvas.drawRoundRect(left, top, right, bottom, dp(10), dp(10), paint);
+            if (drawProgress) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setStrokeWidth(dpf2(1.25f));
+                paint.setColor(Theme.multAlpha(accent, .28f));
+                canvas.drawLine(left + dp(8), bottom - dp(2), right - dp(8), bottom - dp(2), paint);
+                paint.setColor(accent);
+                canvas.drawLine(left + dp(8), bottom - dp(2), left + dp(8) +
+                    Math.max(dp(2), (right - left - dp(16)) * progress), bottom - dp(2), paint);
+            }
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter filter) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
     private void createCaptionLimitView() {
         if (captionLimitView != null) {
             return;
@@ -3833,7 +3947,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         captionLimitView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteGrayText));
         captionLimitView.setTypeface(AndroidUtilities.bold());
         captionLimitView.setCenterAlign(true);
-        addView(captionLimitView, Math.min(2, getChildCount()), LayoutHelper.createFrame(DEFAULT_HEIGHT, 20, Gravity.BOTTOM | Gravity.RIGHT, 3, 0, 0, DEFAULT_HEIGHT));
+        addView(captionLimitView, Math.min(2, getChildCount()), LayoutHelper.createFrame(composerHeight, 20, Gravity.BOTTOM | Gravity.RIGHT, 3, 0, 0, composerHeight));
     }
 
     private void createScheduledButton() {
@@ -3857,10 +3971,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             public void setTranslationX(float translationX) {
                 innerTranslationX = translationX;
                 super.setTranslationX(
-                    dp(-DEFAULT_HEIGHT) +
+                    dp(-composerHeight) +
                     innerTranslationX + attachLayoutPaddingTranslationX + attachLayoutTranslationX +
-                    dp(giftButton != null && giftButton.getVisibility() == View.VISIBLE ? -DEFAULT_HEIGHT : 0) * (giftButton == null ? 0 : giftButton.getAlpha()) +
-                    dp(botButton != null && botButton.getVisibility() == VISIBLE ? -DEFAULT_HEIGHT : 0) * (botButton == null ? 0 : botButton.getAlpha())
+                    dp(giftButton != null && giftButton.getVisibility() == View.VISIBLE ? -composerHeight : 0) * (giftButton == null ? 0 : giftButton.getAlpha()) +
+                    dp(botButton != null && botButton.getVisibility() == VISIBLE ? -composerHeight : 0) * (botButton == null ? 0 : botButton.getAlpha())
                 );
             }
         };
@@ -3869,7 +3983,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         scheduledButton.setContentDescription(getString(R.string.ScheduledMessages));
         scheduledButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.selectorBackground(scheduledButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        messageEditTextContainer.addView(scheduledButton, 2, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
+        messageEditTextContainer.addView(scheduledButton, 2, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT));
         scheduledButton.setOnClickListener(v -> {
             if (delegate != null) {
                 delegate.openScheduledMessages();
@@ -3911,7 +4025,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         giftButton.setContentDescription(getString(R.string.GiftPremium));
         giftButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.selectorBackground(giftButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        attachLayout.addView(giftButton, 0, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.CENTER_VERTICAL | Gravity.RIGHT));
+        attachLayout.addView(giftButton, 0, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.CENTER_VERTICAL | Gravity.RIGHT));
         giftButton.setOnClickListener(v -> {
             SharedPreferences.Editor edit = MessagesController.getInstance(currentAccount).getMainSettings().edit();
             if (BirthdayController.isToday(parentFragment.getCurrentUserInfo())) {
@@ -3960,9 +4074,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         ThemeBind.selectorBackground(suggestButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
         if (isLiveComment) {
             suggestButton.setTranslationX(dp(42));
-            textFieldContainer.addView(suggestButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 6 + DEFAULT_HEIGHT, 0));
+            textFieldContainer.addView(suggestButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 6 + composerHeight, 0));
         } else {
-            attachLayout.addView(suggestButton, 0, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
+            attachLayout.addView(suggestButton, 0, LayoutHelper.createLinear(composerHeight, composerHeight));
         }
         suggestButton.setOnClickListener(v -> {
             if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
@@ -4053,7 +4167,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         ThemeBind.selectorBackground(botButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
         botButton.setVisibility(GONE);
         AndroidUtilities.updateViewVisibilityAnimated(botButton, false, 0.1f, false);
-        attachLayout.addView(botButton, 0, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
+        attachLayout.addView(botButton, 0, LayoutHelper.createLinear(composerHeight, composerHeight));
         botButton.setOnClickListener(v -> {
 //            if (hasBotWebView() && botCommandsMenuIsShowing()) {
 //                botWebViewMenuContainer.dismiss(v::callOnClick);
@@ -4090,7 +4204,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             return;
         }
 
-        doneButton = new SendButton(getContext(), R.drawable.input_done, resourcesProvider, true) {
+        doneButton = new SendButton(getContext(), R.drawable.input_done, resourcesProvider, !classicComposer) {
             @Override
             public boolean isOpen() {
                 return true;
@@ -4105,7 +4219,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (bounceable) {
             ScaleStateListAnimator.apply(doneButton);
         }
-        textFieldContainer.addView(doneButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, SIDE_MARGIN * 2, 0));
+        textFieldContainer.addView(doneButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, composerSideMargin * 2, 0));
     }
 
     private void createExpandStickersButton() {
@@ -4143,9 +4257,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         expandStickersButton.setScaleX(0.1f);
         expandStickersButton.setScaleY(0.1f);
         expandStickersButton.setAlpha(0.0f);
-        expandStickersButton.setTranslationX(audioVideoButtonContainerForbidden ? 0 : dpf2(SIDE_MARGIN * 2));
+        expandStickersButton.setTranslationX(audioVideoButtonContainerForbidden ? 0 : dpf2(composerSideMargin * 2));
         ThemeBind.selectorBackground(expandStickersButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        sendButtonContainer.addView(expandStickersButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
+        sendButtonContainer.addView(expandStickersButton, LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.RIGHT | Gravity.BOTTOM));
         expandStickersButton.setOnClickListener(v -> {
             if (expandStickersButton.getVisibility() != VISIBLE || expandStickersButton.getAlpha() != 1.0f || waitingForKeyboardOpen || (keyboardVisible && messageEditText != null && messageEditText.isFocused())) {
                 return;
@@ -4189,7 +4303,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         recordedAudioPanel.setFocusable(true);
         recordedAudioPanel.setFocusableInTouchMode(true);
         recordedAudioPanel.setClickable(true);
-        messageEditTextContainer.addView(recordedAudioPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT, Gravity.BOTTOM));
+        messageEditTextContainer.addView(recordedAudioPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, composerHeight, Gravity.BOTTOM));
 
         recordDeleteImageView = new RLottieImageView(getContext());
         recordDeleteImageView.setScaleType(ImageView.ScaleType.CENTER);
@@ -4198,7 +4312,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateRecordedDeleteIconColors();
         recordDeleteImageView.setContentDescription(getString("Delete", R.string.Delete));
         ThemeBind.selectorBackground(recordDeleteImageView, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        recordedAudioPanel.addView(recordDeleteImageView, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
+        recordedAudioPanel.addView(recordDeleteImageView, LayoutHelper.createFrame(composerHeight, composerHeight));
         recordDeleteImageView.setOnClickListener(v -> {
             if (runningAnimationAudio != null && runningAnimationAudio.isRunning()) {
                 return;
@@ -4246,7 +4360,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         sizeNotifierLayout.addView(videoTimeHintView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, 0, 52));
 
         audioTimelineView = new RecordedAudioPlayerView(getContext(), resourcesProvider);
-        recordedAudioPanel.addView(audioTimelineView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 32, Gravity.CENTER_VERTICAL | Gravity.LEFT, DEFAULT_HEIGHT, 0, 4, 0));
+        recordedAudioPanel.addView(audioTimelineView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 32, Gravity.CENTER_VERTICAL | Gravity.LEFT, composerHeight, 0, 4, 0));
 
         updateFieldRight(lastAttachVisible);
     }
@@ -4792,7 +4906,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             updateMessageTextParams();
         }
         attachButton.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + offset);
-        audioVideoSendButton.setTranslationX(offset + (audioVideoButtonContainerForbidden ? 0 : dpf2(SIDE_MARGIN * 2)));
+        audioVideoSendButton.setTranslationX(offset);
         if (botButton != null) {
             botButton.setTranslationX(offset);
         }
@@ -5154,7 +5268,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             }
                         }, resourcesProvider);
                     });
-                    sendPopupLayout.addView(actionScheduleButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
+                    sendPopupLayout.addView(actionScheduleButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, composerHeight));
                     SharedConfig.removeScheduledHint();
                     if (!self && dialog_id > 0) {
                         sendWhenOnlineButton = new ActionBarMenuSubItem(getContext(), true, !sendWithoutSoundButtonValue, resourcesProvider);
@@ -5166,7 +5280,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             }
                             sendMessageInternal(true, 0x7FFFFFFE, 0, 0, true);
                         });
-                        sendPopupLayout.addView(sendWhenOnlineButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
+                        sendPopupLayout.addView(sendWhenOnlineButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, composerHeight));
                     }
                 }
                 if (sendWithoutSoundButtonValue) {
@@ -5179,7 +5293,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                         sendMessageInternal(false, 0, 0, 0, true);
                     });
-                    sendPopupLayout.addView(sendWithoutSoundButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
+                    sendPopupLayout.addView(sendWithoutSoundButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, composerHeight));
                 }
                 sendPopupWindow = new ActionBarPopupWindow(sendPopupLayout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT) {
                     @Override
@@ -5218,7 +5332,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             sendPopupWindow.setFocusable(true);
             view.getLocationInWindow(location);
             int y;
-            if (keyboardVisible && ChatActivityEnterView.this.getMeasuredHeight() > dp(topView != null && topView.getVisibility() == VISIBLE ? DEFAULT_HEIGHT + 58 : 58)) {
+            if (keyboardVisible && ChatActivityEnterView.this.getMeasuredHeight() > dp(topView != null && topView.getVisibility() == VISIBLE ? composerHeight + 58 : 58)) {
                 y = location[1] + view.getMeasuredHeight();
             } else {
                 y = location[1] - sendPopupLayout.getMeasuredHeight() - dp(2);
@@ -6349,7 +6463,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         richDraftPreview = new RichMessageLayout.PreviewView(getContext(), currentAccount, resourcesProvider);
         richDraftPreview.setAllowActions(false);
         richDraftPreview.setMaxHeight(dp(150));
-        richDraftPreview.setMinHeight(dp(DEFAULT_HEIGHT + DEFAULT_HEIGHT));
+        richDraftPreview.setMinHeight(dp(composerHeight + composerHeight));
         richDraftPreview.setVisibility(View.GONE);
         richDraftPreview.setPadding(dp(8), dp(9), dp(8), dp(10));
         richDraftPreview.setOnClickListener(v -> openRichEditor());
@@ -6468,6 +6582,14 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
+                if (innerTextChange == 0 && !ignorePrevTextChange && count > 0 && count <= 8
+                        && charSequence instanceof android.text.Spannable typed && messageEditText.hasFocus()
+                        && ExteraConfig.getMeliorTypingEffects()
+                        && com.exteragram.messenger.preferences.MeliorMotion.enabled(messageEditText)) {
+                    TypedGlow glow = new TypedGlow(messageEditText, getThemedColor(Theme.key_chat_messagePanelSend));
+                    typed.setSpan(glow, start, start + count, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    messageEditText.postDelayed(() -> typed.removeSpan(glow), glow.duration);
+                }
                 if (ignorePrevTextChange) {
                     return;
                 }
@@ -6541,6 +6663,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                     ignorePrevTextChange = false;
                     return;
                 }
+                if (innerTextChange == 0 && editable.length() > 0 && messageEditText.hasFocus()
+                        && sendButton != null && sendButton.isShown()
+                        && ExteraConfig.getMeliorTypingEffects()
+                        && ExteraConfig.getMeliorTypingSendPulse()
+                        && com.exteragram.messenger.preferences.MeliorMotion.enabled(sendButton)) {
+                    android.view.animation.ScaleAnimation pulse = new android.view.animation.ScaleAnimation(
+                            .94f, 1f, .94f, 1f, 1, .5f, 1, .5f);
+                    pulse.setDuration(165);
+                    pulse.setInterpolator(new android.view.animation.OvershootInterpolator(.8f));
+                    sendButton.startAnimation(pulse);
+                }
                 if (innerTextChange == 0) {
                     if (nextChangeIsSend) {
                         sendMessage();
@@ -6556,13 +6689,15 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                 }
 
-                int beforeLimit;
                 codePointCount = Character.codePointCount(editable, 0, editable.length());
                 boolean doneButtonEnabledLocal = true;
-                if (currentLimit > 0 && (beforeLimit = currentLimit - codePointCount) <= (isLiveComment ? 5 : 100)) {
-                    if (beforeLimit < -9999) {
-                        beforeLimit = -9999;
-                    }
+                final int remaining = currentLimit - codePointCount;
+                final boolean showLimit = currentLimit > 0 && remaining <= (isLiveComment ? 5 : 100);
+                final boolean showCount = currentLimit <= 0 && codePointCount > 0
+                        && parentFragment != null && ExteraConfig.getMeliorDraftCounter();
+                updateDraftCounter(showCount, codePointCount);
+                if (showLimit) {
+                    final int beforeLimit = Math.max(-9999, remaining);
                     createCaptionLimitView();
                     captionLimitView.setNumber(beforeLimit, captionLimitView.getVisibility() == View.VISIBLE);
                     if (captionLimitView.getVisibility() != View.VISIBLE) {
@@ -6631,7 +6766,8 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
+        final boolean show = !classicComposer && !ExteraConfig.getMeliorQuietComposer()
+            && ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
 
         if (shownAiButton == show) return;
         if (show) {
@@ -6685,7 +6821,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownRichButton;
     private void showRichButton(boolean show_) {
-        final boolean show = (richDraftActive || show_) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable();
+        final boolean show = (richDraftActive || show_ && !classicComposer && !ExteraConfig.getMeliorQuietComposer()) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable();
 
         if (shownRichButton == show) return;
         shownRichButton = show;
@@ -7066,7 +7202,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public static final int DEFAULT_HEIGHT = 48;
-    private static final int SIDE_MARGIN = 2;
 
     private boolean resizeForTopViewLastShow;
     private int resizeForTopViewLastTopMargin = Integer.MIN_VALUE;
@@ -7167,15 +7302,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateRecordButton(parentFragment.getCurrentChat(), parentFragment.getCurrentUserInfo());
     }
 
-    private void drawAudioVideoOutline(Canvas canvas, Drawable d, int width, int height) {
+    private void drawAudioVideoOutline(Canvas canvas, Drawable d, int width, int height, int size) {
         if (d == null) {
             return;
         }
-        int w = d.getIntrinsicWidth() > 0 ? d.getIntrinsicWidth() : dp(28);
-        int h = d.getIntrinsicHeight() > 0 ? d.getIntrinsicHeight() : dp(28);
-        int left = (width - w) / 2;
-        int top = (height - h) / 2;
-        d.setBounds(left, top, left + w, top + h);
+        int left = (width - size) / 2;
+        int top = (height - size) / 2;
+        d.setBounds(left, top, left + size, top + size);
         d.draw(canvas);
     }
 
@@ -7217,13 +7350,12 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         audioVideoButtonContainer.setAlpha(audioVideoButtonContainerForbidden ? 0.5f : 1.0f);
         audioVideoButtonContainer.invalidate();
-        var color = audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : Color.WHITE;
+        var color = (classicComposer || audioVideoButtonContainerForbidden) ? getThemedColor(Theme.key_glass_defaultIcon) : Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : Color.WHITE;
         updateAudioVideoOutlineColors(color);
         audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         audioVideoSendButton.invalidate();
-        audioVideoSendButton.setTranslationX(audioVideoButtonContainerForbidden ? 0 : dpf2(SIDE_MARGIN * 2));
         if (expandStickersButton != null) {
-            expandStickersButton.setTranslationX(audioVideoButtonContainerForbidden ? 0 : dpf2(SIDE_MARGIN * 2));
+            expandStickersButton.setTranslationX(audioVideoButtonContainerForbidden ? 0 : dpf2(composerSideMargin * 2));
         }
         updateFieldHint(false);
         boolean currentModeVideo = isInVideoMode;
@@ -8505,7 +8637,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         sendAnimationData.x = location[0] + dp(11);
                         sendAnimationData.y = location[1] + dp(8 + 11);
                     } else {
-                        sendAnimationData.x = dp(DEFAULT_HEIGHT + 11);
+                        sendAnimationData.x = dp(composerHeight + 11);
                         sendAnimationData.y = AndroidUtilities.displaySize.y - dp(8 + 11);
                     }
                 } else if (messageSendPreview != null) {
@@ -8634,7 +8766,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             if (hasScheduled) {
                                 scheduledButton.setVisibility(VISIBLE);
                                 scheduledButton.setTag(1);
-                                scheduledButton.setPivotX(dp(DEFAULT_HEIGHT));
+                                scheduledButton.setPivotX(dp(composerHeight));
                                 animators.add(animateScheduledTranslationX(0));
                                 animators.add(ObjectAnimator.ofFloat(scheduledButton, View.ALPHA, 1.0f));
                                 animators.add(ObjectAnimator.ofFloat(scheduledButton, View.SCALE_X, 1.0f));
@@ -9078,7 +9210,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (hasScheduled) {
                             scheduledButton.setVisibility(VISIBLE);
                             scheduledButton.setTag(1);
-                            scheduledButton.setPivotX(dp(DEFAULT_HEIGHT));
+                            scheduledButton.setPivotX(dp(composerHeight));
                             animators.add(ObjectAnimator.ofFloat(scheduledButton, View.ALPHA, 1.0f));
                             animators.add(ObjectAnimator.ofFloat(scheduledButton, View.SCALE_X, 1.0f));
                             animators.add(animateScheduledTranslationX(0));
@@ -9260,7 +9392,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (hasScheduled) {
                             scheduledButton.setVisibility(VISIBLE);
                             scheduledButton.setTag(1);
-                            scheduledButton.setPivotX(dp(DEFAULT_HEIGHT));
+                            scheduledButton.setPivotX(dp(composerHeight));
                             animators.add(ObjectAnimator.ofFloat(scheduledButton, View.ALPHA, 1.0f));
                             animators.add(ObjectAnimator.ofFloat(scheduledButton, View.SCALE_X, 1.0f));
                             animators.add(animateScheduledTranslationX(0));
@@ -9436,10 +9568,10 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private int lastAttachVisible;
     private void updateFieldRight(int attachVisible) {
-        int baseMargin = dp(SIDE_MARGIN + 2);
-        int oneButtonMargin = dp(DEFAULT_HEIGHT + SIDE_MARGIN + 2);
-        int twoButtonsMargin = dp(DEFAULT_HEIGHT * 2 + SIDE_MARGIN + 2);
-        int threeButtonsMargin = dp(DEFAULT_HEIGHT * 3 + SIDE_MARGIN + 2);
+        int baseMargin = dp(composerSideMargin + 2);
+        int oneButtonMargin = dp(composerHeight + composerSideMargin + 2);
+        int twoButtonsMargin = dp(composerHeight * 2 + composerSideMargin + 2);
+        int threeButtonsMargin = dp(composerHeight * 3 + composerSideMargin + 2);
 
         lastAttachVisible = attachVisible;
         if (messageEditText == null || (editingMessageObject != null && !editingMessageObject.needResendWhenEdit())) {
@@ -9448,7 +9580,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) messageEditText.getLayoutParams();
         int oldRightMargin = layoutParams.rightMargin;
         if (isStories && isLiveComment) {
-            layoutParams.rightMargin = dp(suggestButtonVisible ? 50 : 2) + Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT));
+            layoutParams.rightMargin = dp(suggestButtonVisible ? 50 : 2) + Math.max(0, sendButton.width() - dp(composerHeight));
         } else if (attachVisible == 1 || attachVisible == 2/* && layoutParams.rightMargin != dp(2)*/) {
             if (botButton != null && botButton.getVisibility() == VISIBLE && scheduledButton != null && scheduledButton.getVisibility() == VISIBLE && attachButton != null && attachButton.getVisibility() == VISIBLE) {
                 layoutParams.rightMargin = threeButtonsMargin;
@@ -9464,16 +9596,16 @@ public class ChatActivityEnterView extends FrameLayout implements
                 layoutParams.rightMargin = baseMargin;
             }
         }
-        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));
+        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(composerHeight)));
         if (doneButton != null && doneButton.getVisibility() == VISIBLE) {
-            layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, doneButton.width() - dp(DEFAULT_HEIGHT)));
+            layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, doneButton.width() - dp(composerHeight)));
         }
         if (oldRightMargin != layoutParams.rightMargin) {
             messageEditText.setLayoutParams(layoutParams);
         }
         if (recordedAudioPanel != null) {
             FrameLayout.LayoutParams layoutParams2 = (FrameLayout.LayoutParams) recordedAudioPanel.getLayoutParams();
-            layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
+            layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(composerHeight)) : 0;
             recordedAudioPanel.setLayoutParams(layoutParams2);
         }
     }
@@ -9897,7 +10029,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     oldLayoutParams = recordedAudioPanel.getLayoutParams();
                     parent.removeView(recordedAudioPanel);
 
-                    FrameLayout.LayoutParams newLayoutParams = new FrameLayout.LayoutParams(parent.getMeasuredWidth() - (editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0), dp(DEFAULT_HEIGHT));
+                    FrameLayout.LayoutParams newLayoutParams = new FrameLayout.LayoutParams(parent.getMeasuredWidth() - (editingMessageObject == null ? Math.max(0, sendButton.width() - dp(composerHeight)) : 0), dp(composerHeight));
                     newLayoutParams.gravity = Gravity.BOTTOM;
                     newLayoutParams.leftMargin = dp(7);
                     newLayoutParams.rightMargin = dp(7);
@@ -10427,7 +10559,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         };
         recordPanel.setClipChildren(false);
         recordPanel.setVisibility(GONE);
-        messageEditTextContainer.addView(recordPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
+        messageEditTextContainer.addView(recordPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, composerHeight));
         recordPanel.setOnTouchListener((v, event) -> true);
         recordPanel.addView(slideText = new SlideTextView(getContext()), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.NO_GRAVITY, 45, 0, 0, 0));
 
@@ -10624,11 +10756,11 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             if (editingMessageObject.needResendWhenEdit() && paidMessagesPrice > 0) {
                 doneButton.setStarsPrice(paidMessagesPrice, 1, true);
-                doneButton.setLayoutParams(LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, SIDE_MARGIN * 2, 0));
+                doneButton.setLayoutParams(LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, composerSideMargin * 2, 0));
                 doneButton.requestLayout();
             } else {
                 doneButton.setStarsPrice(0, 1, true);
-                doneButton.setLayoutParams(LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, SIDE_MARGIN * 2, 0));
+                doneButton.setLayoutParams(LayoutHelper.createFrame(composerHeight, composerHeight, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, composerSideMargin * 2, 0));
                 doneButton.requestLayout();
             }
 
@@ -11024,8 +11156,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         final float toScaleX = show ? 1.0f : 0.1f;
         final float fromScaleY = /*show ? 1 :*/ getSendButtonInternal().getScaleY();
         final float toScaleY = show ? 1.0f : 0.1f;
-        if (show && fromAlpha < 0.25f && getSendButtonInternal() instanceof SendButton) {
-            ((SendButton) getSendButtonInternal()).appear();
+        if (show && fromAlpha < 0.25f && getSendButtonInternal() instanceof SendButton button
+                && !"CLASSIC".equals(ExteraConfig.getMeliorSendMotion()) && MeliorMotion.enabled(button)) {
+            button.appear();
         }
         ValueAnimator a = ValueAnimator.ofFloat(0, 1);
         a.addUpdateListener(anm -> {
@@ -11100,7 +11233,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (botKeyboardView != null) {
             botKeyboardView.updateColors();
         }
-        int audioVideoColor = audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : Color.WHITE;
+        int audioVideoColor = (classicComposer || audioVideoButtonContainerForbidden) ? getThemedColor(Theme.key_glass_defaultIcon) : Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : Color.WHITE;
         updateAudioVideoOutlineColors(audioVideoColor);
         if (emojiButton != null && audioVideoSendButton != null) {
             emojiButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.SRC_IN));
@@ -15483,12 +15616,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                 ((MarginLayoutParams) richDraftPreview.getLayoutParams()).leftMargin = dp(54) + width;
             }
         } else {
-            ((MarginLayoutParams) emojiButton.getLayoutParams()).leftMargin = dp(SIDE_MARGIN);
+            ((MarginLayoutParams) emojiButton.getLayoutParams()).leftMargin = dp(composerSideMargin);
             if (deleteRichDraftButton != null) {
                 ((MarginLayoutParams) deleteRichDraftButton.getLayoutParams()).leftMargin = dp(3);
             }
             if (messageEditText != null) {
-                ((MarginLayoutParams) messageEditText.getLayoutParams()).leftMargin = dp(SIDE_MARGIN + DEFAULT_HEIGHT + SIDE_MARGIN);
+                ((MarginLayoutParams) messageEditText.getLayoutParams()).leftMargin = dp(composerSideMargin + composerHeight + composerSideMargin);
             }
             if (richDraftPreview != null) {
                 ((MarginLayoutParams) richDraftPreview.getLayoutParams()).leftMargin = dp(50);
@@ -15743,7 +15876,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     private void updateAttachButtonTranslationX() {
         if (attachButton == null) return;
         attachButton.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + (sendButton != null ? (
-            -Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT + 12)) * sendButton.getAlpha()
+            -Math.max(0, sendButton.width() - dp(composerHeight + 12)) * sendButton.getAlpha()
         ) : 0));
     }
 
@@ -16198,10 +16331,19 @@ public class ChatActivityEnterView extends FrameLayout implements
             final float appear = this.appear.set(1);
             if (openProgress < 1) {
                 canvas.save();
-                canvas.translate(-dp(24) * (1f - appear), dp(24) * (1f - appear));
-                final float s = lerp(0.35f, 1.0f, appear);
-                canvas.scale(s, s, x + drawable.getIntrinsicWidth() / 2f, y + drawable.getIntrinsicHeight() / 2f);
-                canvas.rotate(60 * (1f - appear), x + drawable.getIntrinsicWidth() / 2f, y + drawable.getIntrinsicHeight() / 2f);
+                if (appear < 1f) {
+                    final float cx = x + drawable.getIntrinsicWidth() / 2f;
+                    final float cy = y + drawable.getIntrinsicHeight() / 2f;
+                    if ("SPRING".equals(ExteraConfig.getMeliorSendMotion())) {
+                        final float scale = lerp(.65f, 1f, appear) + .27f * (float) Math.sin(Math.PI * appear);
+                        canvas.scale(scale, scale, cx, cy);
+                    } else {
+                        canvas.translate(-dp(24) * (1f - appear), dp(24) * (1f - appear));
+                        final float scale = lerp(.35f, 1f, appear);
+                        canvas.scale(scale, scale, cx, cy);
+                        canvas.rotate(60 * (1f - appear), cx, cy);
+                    }
+                }
                 drawable.setBounds(x, y, x + drawable.getIntrinsicWidth(), y + drawable.getIntrinsicHeight());
                 drawable.setAlpha((int) (0xFF * (1.0f - priceProgress)));
                 drawable.draw(canvas);
@@ -16642,7 +16784,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private boolean isCaptionNearAttach() {
-        return messageEditText != null && (!TextUtils.isEmpty(messageEditText.getCaption()) || messageEditText.isNearRightCaption(dp(DEFAULT_HEIGHT))) || LocaleController.isRTL;
+        return messageEditText != null && (!TextUtils.isEmpty(messageEditText.getCaption()) || messageEditText.isNearRightCaption(dp(composerHeight))) || LocaleController.isRTL;
     }
 
     public boolean isInTopViewVisibilityAnimating() {

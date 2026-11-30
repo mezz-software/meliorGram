@@ -752,51 +752,8 @@ object IconManager {
     }
 
     @JvmStatic
-    fun getNotificationIcon(): IconCompat {
-        return try {
-            loadConfig()
-
-            val resourceName = "notification"
-            val customPack = iconPacksLayout
-                .asSequence()
-                .filterNot { it.startsWith(IconPack.PREFIX_BASE) }
-                .mapNotNull { IconPackStorage.findPackById(it) }
-                .firstOrNull { it.icons.containsKey(resourceName) }
-            if (customPack != null) {
-                val icon = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    IconPackProvider.getIconUri(customPack.id, resourceName)
-                        ?.let { uri ->
-                            try {
-                                ApplicationLoader.applicationContext.grantUriPermission(
-                                    "com.android.systemui",
-                                    uri,
-                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                )
-                            } catch (e: Exception) {
-                                FileLog.e(e)
-                            }
-                            IconCompat.createWithContentUri(uri)
-                        }
-                } else {
-                    getPackIconBitmap(customPack, R.drawable.notification, AndroidUtilities.displayMetrics.densityDpi, null, resourceName)
-                        ?.let { IconCompat.createWithBitmap(it) }
-                }
-                if (icon != null) return icon
-            }
-
-            val mappedResource = iconPacksLayout
-                .asSequence()
-                .filter { it.startsWith(IconPack.PREFIX_BASE) }
-                .mapNotNull { BaseIconPacks.getBasePack(it)?.preinstalledMap }
-                .map { it.get(R.drawable.notification, -1) }
-                .firstOrNull { it != -1 }
-                ?: R.drawable.notification
-            IconCompat.createWithResource(ApplicationLoader.applicationContext, mappedResource)
-        } catch (e: Exception) {
-            FileLog.e("Failed to resolve notification icon", e)
-            IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.notification)
-        }
-    }
+    fun getNotificationIcon(): IconCompat =
+        IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.melior_badge_supporter)
 
     @JvmStatic
     fun getNotificationSystemIcon(): Icon =

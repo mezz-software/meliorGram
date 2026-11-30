@@ -770,7 +770,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
     }
 
     private boolean canUseMaterialSlider() {
-        if (!ExteraConfig.getNewSliderStyle()) {
+        if (!ExteraConfig.materialSliderStyle()) {
             return false;
         }
         if (twoSided || minProgress > 0 || hasBufferedProgress || lineWidthDp != 3) {

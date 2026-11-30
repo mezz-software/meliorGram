@@ -4,6 +4,7 @@ plugins {
     id 'com.android.application'
     id 'com.chaquo.python'
     id 'org.jetbrains.kotlin.plugin.serialization'
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'com.google.devtools.ksp'
     id 'com.google.gms.google-services' apply false
     id 'com.google.firebase.crashlytics' apply false
@@ -162,10 +163,11 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/exteraGram.jks")
-            storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
-            keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
-            keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
+            def storePath = System.getenv("MELIOR_SIGNING_STORE_FILE") ?: localProperties.getProperty("SIGNING_KEY_STORE_FILE")
+            storeFile storePath ? rootProject.file(storePath) : file("config/exteraGram.jks")
+            storePassword System.getenv("MELIOR_SIGNING_STORE_PASSWORD") ?: localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
+            keyAlias System.getenv("MELIOR_SIGNING_KEY_ALIAS") ?: localProperties.getProperty("SIGNING_KEY_ALIAS")
+            keyPassword System.getenv("MELIOR_SIGNING_KEY_PASSWORD") ?: localProperties.getProperty("SIGNING_KEY_PASSWORD")
         }
     }
 
@@ -263,6 +265,7 @@ android {
     }
 
     buildFeatures {
+        compose true
         buildConfig true
         resValues true
         prefab true
@@ -318,7 +321,12 @@ repositories {
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.3.20"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
+    implementation platform("androidx.compose:compose-bom:2026.09.00")
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.ui:ui"
+    implementation "top.yukonga.miuix.kmp:miuix-ui-android:0.9.4"
+    implementation "top.yukonga.miuix.kmp:miuix-blur-android:0.9.4"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
     implementation 'androidx.core:core-ktx:1.19.1'
@@ -424,8 +432,8 @@ dependencies {
     compileOnly 'org.checkerframework:checker-qual:4.4.0'
 
     constraints {
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.3.20") { because("part of kotlin-stdlib") }
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.3.20") { because("part of kotlin-stdlib") }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.20") { because("part of kotlin-stdlib") }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.20") { because("part of kotlin-stdlib") }
     }
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'

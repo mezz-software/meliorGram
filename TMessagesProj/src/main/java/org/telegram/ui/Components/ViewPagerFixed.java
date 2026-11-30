@@ -253,6 +253,10 @@ public class ViewPagerFixed extends FrameLayout {
         return manualScrolling != null && manualScrolling.isRunning();
     }
 
+    public boolean isScrollInProgress() {
+        return isManualScrolling() || isTouch() || tabsAnimationInProgress;
+    }
+
     private ValueAnimator manualScrolling;
     public boolean scrollToPosition(int page) {
         if (page == currentPosition || (manualScrolling != null && nextPosition == page)) {
@@ -447,9 +451,26 @@ public class ViewPagerFixed extends FrameLayout {
         return a;
     }
 
+    private com.exteragram.messenger.preferences.MeliorScrollBlur meliorScrollBlur;
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (meliorScrollBlur != null) meliorScrollBlur.clear();
+        super.onDetachedFromWindow();
+    }
+
     protected void setTranslationX(View view, float tx) {
         final int translationX = Math.round(tx);
         final int previousTranslationX = Math.round(view.getTranslationX());
+        if (view == viewPages[0] && isAttachedToWindow()) {
+            if (meliorScrollBlur == null) {
+                meliorScrollBlur = com.exteragram.messenger.preferences.MeliorScrollBlur.create(this);
+            }
+            if (meliorScrollBlur != null) {
+                int delta = Math.round(translationX - view.getTranslationX());
+                if (delta != 0 && Math.abs(delta) < getWidth() / 2) meliorScrollBlur.scroll(delta, 0);
+            }
+        }
         view.setTranslationX(translationX);
         if (view == viewPages[0]) {
             final int dx = previousTranslationX - translationX;

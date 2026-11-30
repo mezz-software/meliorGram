@@ -412,7 +412,7 @@ public class RichEditorToolbar extends FrameLayout implements Theme.Colorable {
         aiStyleButton.setOnClickListener(v -> delegate.onAiStyle());
         formattingLayout1.addView(aiStyleButton, LayoutHelper.createLinear(38, 38, Gravity.CENTER_VERTICAL));
 
-        sendButton = new ChatActivityEnterView.SendButton(context, R.drawable.send_extera_24, resourcesProvider, true) {
+        sendButton = new ChatActivityEnterView.SendButton(context, R.drawable.melior_send, resourcesProvider, true) {
             @Override
             public boolean isOpen() {
                 return sendLoading || super.isOpen();
@@ -670,7 +670,7 @@ public class RichEditorToolbar extends FrameLayout implements Theme.Colorable {
     }
 
     public void setSendEditing(boolean editing) {
-        sendButton.setResourceId(editing ? R.drawable.input_done : R.drawable.send_extera_24);
+        sendButton.setResourceId(editing ? R.drawable.input_done : R.drawable.melior_send);
     }
 
     public void setSendLoading(boolean loading) {

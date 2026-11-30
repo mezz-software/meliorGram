@@ -67,7 +67,7 @@ public class LineProgressView extends LinearProgressIndicator {
     }
 
     public void setProgressType(int type) {
-        if (!ExteraConfig.getNewLoadingStyle()) {
+        if (!ExteraConfig.materialLoadingStyle()) {
             this.type = TYPE_FLAT;
             return;
         }
@@ -119,21 +119,21 @@ public class LineProgressView extends LinearProgressIndicator {
 
     public void setProgressColor(int color) {
         progressColor = color;
-        if (ExteraConfig.getNewLoadingStyle()) {
+        if (ExteraConfig.materialLoadingStyle()) {
             setIndicatorColor(color);
         }
     }
 
     public void setBackColor(int color) {
         backColor = color;
-        if (ExteraConfig.getNewLoadingStyle()) {
+        if (ExteraConfig.materialLoadingStyle()) {
             setTrackColor(color);
         }
     }
 
     public void setProgress(float value, boolean animated) {
         currentProgress = value;
-        if (ExteraConfig.getNewLoadingStyle()) {
+        if (ExteraConfig.materialLoadingStyle()) {
             int targetProgress = (int) (value * getMax());
             setProgressCompat(targetProgress, animated);
         } else {
@@ -187,7 +187,7 @@ public class LineProgressView extends LinearProgressIndicator {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (ExteraConfig.getNewLoadingStyle()) {
+        if (ExteraConfig.materialLoadingStyle()) {
             super.onDraw(canvas);
             return;
         }

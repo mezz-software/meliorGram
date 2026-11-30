@@ -101,6 +101,9 @@ public class DrawerAccountPickerView extends FrameLayout {
     private static final int COLOR_KEY_ACCENT = Theme.key_featuredStickers_addButton;
     private static final int COLOR_KEY_ADD_ICON = Theme.key_featuredStickers_buttonText;
 
+    private final boolean classic = ExteraConfig.getMeliorLegacyInterface();
+    private final int rowHeightDp = classic ? 48 : ROW_HEIGHT_DP;
+    private final int itemInsetDp = classic ? 0 : ITEM_INSET_DP;
     private final FrameLayout clipWrapper;
     private final RecyclerView recyclerView;
     private final AccountAdapter adapter;
@@ -145,7 +148,7 @@ public class DrawerAccountPickerView extends FrameLayout {
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 int itemCount = adapter.getItemCount();
                 float visibleItems = itemCount <= 6 ? itemCount : MAX_VISIBLE_ITEMS;
-                int maxHeight = (int) (dp(ROW_HEIGHT_DP + ITEM_INSET_DP) * visibleItems + dp(ITEM_INSET_DP) * 2);
+                int maxHeight = (int) (dp(rowHeightDp + itemInsetDp) * visibleItems + dp(itemInsetDp) * 2);
                 int widthSize = MeasureSpec.getSize(widthMeasureSpec);
                 measureChildren(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.EXACTLY));
 
@@ -162,6 +165,10 @@ public class DrawerAccountPickerView extends FrameLayout {
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
+                if (classic) {
+                    super.dispatchDraw(canvas);
+                    return;
+                }
                 bgPaint.setColor(Theme.getColor(COLOR_KEY_BACKGROUND));
                 bgRect.set(0, 0, getWidth(), getHeight());
                 canvas.drawRoundRect(bgRect, cornerRadius, cornerRadius, bgPaint);
@@ -200,14 +207,14 @@ public class DrawerAccountPickerView extends FrameLayout {
             }
         };
         clipWrapper.setOutlineProvider(ViewOutlineProviderImpl.boundsWithRoundRect(cornerRadius));
-        clipWrapper.setClipToOutline(true);
-        addView(clipWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP, CONTAINER_SIDE_MARGIN_DP, 0, CONTAINER_SIDE_MARGIN_DP, 0));
+        clipWrapper.setClipToOutline(!classic);
+        addView(clipWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP, classic ? 0 : CONTAINER_SIDE_MARGIN_DP, 0, classic ? 0 : CONTAINER_SIDE_MARGIN_DP, 0));
 
         adapter = new AccountAdapter();
         recyclerView = new RecyclerView(context);
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
         recyclerView.setAdapter(adapter);
-        var itemInset = dp(ITEM_INSET_DP);
+        var itemInset = dp(itemInsetDp);
         recyclerView.setPadding(itemInset, itemInset, itemInset, itemInset);
         recyclerView.setClipToPadding(false);
         recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
@@ -376,7 +383,7 @@ public class DrawerAccountPickerView extends FrameLayout {
 
         int itemCount = adapter.getItemCount();
         float visibleItems = itemCount <= 6 ? itemCount : MAX_VISIBLE_ITEMS;
-        int maxHeight = (int) (dp(ROW_HEIGHT_DP + ITEM_INSET_DP) * visibleItems + dp(ITEM_INSET_DP) * 2);
+        int maxHeight = (int) (dp(rowHeightDp + itemInsetDp) * visibleItems + dp(itemInsetDp) * 2);
 
         clipWrapper.measure(
                 MeasureSpec.makeMeasureSpec(((View) getParent()).getMeasuredWidth() - dp(CONTAINER_HORIZONTAL_INSET_DP), MeasureSpec.EXACTLY),
@@ -462,6 +469,9 @@ public class DrawerAccountPickerView extends FrameLayout {
     }
 
     private static Drawable createSelectedAccountBackgroundDrawable() {
+        if (ExteraConfig.getMeliorLegacyInterface()) {
+            return Theme.createSimpleSelectorRoundRectDrawable(0, Theme.multAlpha(Theme.getColor(COLOR_KEY_ACCENT), .10f), Theme.getColor(COLOR_KEY_SELECTOR));
+        }
         return Theme.createSimpleSelectorRoundRectDrawable(
                 dp(ITEM_RADIUS_DP),
                 Theme.getColor(COLOR_KEY_SURFACE),
@@ -502,9 +512,9 @@ public class DrawerAccountPickerView extends FrameLayout {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return switch (viewType) {
-                case TYPE_ADD -> new RecyclerView.ViewHolder(new AddAccountView(parent.getContext())) {
+                case TYPE_ADD -> new RecyclerView.ViewHolder(new AddAccountView(parent.getContext(), rowHeightDp)) {
                 };
-                default -> new RecyclerView.ViewHolder(new AccountRowView(parent.getContext())) {
+                default -> new RecyclerView.ViewHolder(new AccountRowView(parent.getContext(), rowHeightDp)) {
                 };
             };
         }
@@ -565,10 +575,10 @@ public class DrawerAccountPickerView extends FrameLayout {
         private final RectF avatarRect = new RectF();
         private boolean selected;
 
-        AccountRowView(Context context) {
+        AccountRowView(Context context, int rowHeightDp) {
             super(context);
             setWillNotDraw(false);
-            setLayoutParams(new RecyclerView.LayoutParams(LayoutParams.MATCH_PARENT, dp(ROW_HEIGHT_DP)));
+            setLayoutParams(new RecyclerView.LayoutParams(LayoutParams.MATCH_PARENT, dp(rowHeightDp)));
             setBackground(createAccountItemRippleDrawable());
 
             avatarDrawable = new AvatarDrawable();
@@ -640,6 +650,11 @@ public class DrawerAccountPickerView extends FrameLayout {
                 }
             }
 
+            if (secondaryDrawable != null) {
+                secondaryDrawable = com.exteragram.messenger.badges.MeliorBadges.before(user.id, secondaryDrawable, statusColor, false);
+            } else {
+                primaryDrawable = com.exteragram.messenger.badges.MeliorBadges.before(user.id, primaryDrawable, statusColor, false);
+            }
             applyNameDrawables(primaryDrawable, secondaryDrawable);
             unreadBadge.bind(account, nameView);
 
@@ -647,7 +662,7 @@ public class DrawerAccountPickerView extends FrameLayout {
 
             selected = account == UserConfig.selectedAccount;
 
-            float scale = selected ? SELECTED_ACCOUNT_SCALE : 1.0f;
+            float scale = selected && !ExteraConfig.getMeliorLegacyInterface() ? SELECTED_ACCOUNT_SCALE : 1.0f;
             avatarView.setScaleX(scale);
             avatarView.setScaleY(scale);
 
@@ -732,11 +747,11 @@ public class DrawerAccountPickerView extends FrameLayout {
         private final Drawable circleDrawable;
         private final Drawable plusDrawable;
 
-        AddAccountView(Context context) {
+        AddAccountView(Context context, int rowHeightDp) {
             super(context);
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
-            setLayoutParams(new RecyclerView.LayoutParams(LayoutParams.MATCH_PARENT, dp(ROW_HEIGHT_DP)));
+            setLayoutParams(new RecyclerView.LayoutParams(LayoutParams.MATCH_PARENT, dp(rowHeightDp)));
 
             ImageView iconView = new ImageView(context);
             iconView.setScaleType(ImageView.ScaleType.CENTER);

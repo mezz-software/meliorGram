@@ -8,6 +8,8 @@
 
 package org.telegram.ui.Components;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 
@@ -611,7 +613,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
             return;
         }
 
-        int blurAlpha = Color.alpha(Theme.getColor(Theme.key_chat_BlurAlphaSlow));
+        int blurAlpha = chatSurfaceOpacity(Theme.key_chat_BlurAlphaSlow);
         if (blurAlpha == 255) {
             return;
         }
@@ -710,7 +712,8 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         if (blurQueue == null) {
             blurQueue = new DispatchQueue("BlurQueue");
         }
-        blurBackgroundTask.radius = (int) ((int) (Math.max(6, Math.max(lastH, lastW) / 180) * 2.5f) * BlurSettingsBottomSheet.blurRadius);
+        blurBackgroundTask.radius = (int) ((int) (Math.max(6, Math.max(lastH, lastW) / 180) * 2.5f)
+                * BlurSettingsBottomSheet.blurRadius * ExteraConfig.getMeliorChatBlurStrength() / 100f);
         blurBackgroundTask.finalBitmap = finalBitmap;
         blurQueue.postRunnable(blurBackgroundTask);
     }
@@ -961,13 +964,20 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         return getBlurRadius();
     }
 
+    private int chatSurfaceOpacity(int themeKey) {
+        int opacity = ExteraConfig.getMeliorChatOpacity();
+        return opacity < 0
+                ? Color.alpha(Theme.getColor(themeKey, getResourceProvider()))
+                : Math.round(opacity * 255f / 100f);
+    }
+
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top) {
-        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
+        int blurAlpha = chatSurfaceOpacity(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow);
         drawBlurRect(canvas, y, rectTmp, blurScrimPaint, top, blurAlpha);
     }
 
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top, float alpha) {
-        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
+        int blurAlpha = chatSurfaceOpacity(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow);
         drawBlurRect(canvas, y, rectTmp, blurScrimPaint, top, lerp(0xFF, blurAlpha, alpha));
     }
 
@@ -995,8 +1005,9 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                     blurNodes[a] = new RenderNode("blurNode" + a);
                     ColorMatrix colorMatrix = new ColorMatrix();
                     colorMatrix.setSaturation(2f);
+                    float radius = getBlurRadiusInternal() * ExteraConfig.getMeliorChatBlurStrength() / 100f;
                     blurNodes[a].setRenderEffect(RenderEffect.createChainEffect(
-                            RenderEffect.createBlurEffect(getBlurRadiusInternal(), getBlurRadiusInternal(), Shader.TileMode.DECAL),
+                            RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL),
                             RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(colorMatrix))
                     ));
                 }
@@ -1064,7 +1075,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     public void drawBlurCircle(Canvas canvas, float viewY, float cx, float cy, float radius, Paint blurScrimPaint, boolean top) {
-        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow));
+        int blurAlpha = chatSurfaceOpacity(DRAW_USING_RENDERNODE() ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow);
         if (currentBitmap == null || !SharedConfig.chatBlurEnabled()) {
             canvas.drawCircle(cx, cy, radius, blurScrimPaint);
             return;

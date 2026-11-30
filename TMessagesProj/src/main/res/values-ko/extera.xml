@@ -593,4 +593,312 @@
     <!-- Player -->
     <!-- Reactions -->
     <!-- Non-translatable -->
+    <string name="AIFeatures">AI 기능</string>
+    <string name="AIFeaturesEditor">편집자</string>
+    <string name="AIFeaturesInstantViewSummaries">즉시 보기 요약</string>
+    <string name="AIFeaturesSummaries">요약</string>
+    <string name="AutoRunWidgets">자동으로 위젯 실행
+그렇지 않으면 메시지의 위젯은 탭한 후에만 실행됩니다.</string>
+    <string name="DefaultProfileTab">기본 탭</string>
+    <string name="DisableNotificationDelay">알림 지연 비활성화</string>
+    <string name="DonateApp">카드, SBP 또는 암호화폐</string>
+    <string name="ExportData">데이터 내보내기</string>
+    <string name="Gestures">제스처
+메시지 메뉴, 헤더 메뉴, 반응바가 불투명 유리로 변경되었습니다.</string>
+    <string name="HeaderBlurDefault">기본값</string>
+    <string name="HeaderBlurFade">페이드</string>
+    <string name="HeaderBlurProgressive">프로그레시브</string>
+    <string name="HeaderBlurStyle">헤더 블러</string>
+    <string name="HideNavigationBarLabels">라벨 숨기기</string>
+    <string name="InlineAngleDegrees">학위</string>
+    <string name="InlineAngleRadians">라디안</string>
+    <string name="InlineAngleUnit">sin, cos, tan의 각도</string>
+    <string name="InlineAutoCurrencyInfo">전화번호로 기본 통화를 자동 선택합니다.</string>
+    <string name="InlineCalculator">계산기</string>
+    <string name="InlineCapabilities">능력</string>
+    <string name="InlineCurrencies">화폐</string>
+    <string name="InlineDefaultCurrency">기본 통화</string>
+    <string name="InlineDigitGrouping">그룹 숫자
+산술과 함수
+괄호, 거듭제곱, 함수, 숫자 베이스
+bin, oct 및 hex는 다른 진수로 숫자를 표시하고 dec(x, n)은 n진수에서 x를 읽습니다.
+돈과 암호화폐 그리고 텔레그램 스타즈
+\"to\" 또는 \"in\"이 없으면 금액이 기본 통화로 변환됩니다.</string>
+    <string name="InlineDocCurrentTimeText">거기에 변환할 \"in\"과 도시를 추가하세요. \"지금\"은 현재 시간을 나타냅니다.
+기간은 일, 시간, 분으로 나뉩니다.
+함수와 상수. 인수를 \";\"으로 구분하세요. 또는 쉼표 뒤에 공백이옵니다.</string>
+    <string name="InlineDocPercent">백분율 및 속기</string>
+    <string name="InlineDocPercentInfo">할인, 인상, 수천, 수백만
++ 또는 - 뒤의 백분율은 왼쪽 숫자에서 가져옵니다.
+\"k\"는 천을 의미하고 \"kk\"는 백만을 의미합니다. \"천\"과 \"백만\"도 작동합니다.</string>
+    <string name="InlineDocTimeInfo">도시, 약어 및 UTC 오프셋</string>
+    <string name="InlineDocTimeText">다른 구역의 시간이 당신의 시간으로 변환됩니다.</string>
+    <string name="InlineDocUnitsInfo">길이, 무게, 온도, 속도, 시간
+\"to\" 또는 \"in\"이 없으면 외국 단위는 측정 시스템으로 변환되고 사용자의 단위는 더 편리한 단위로 변환됩니다.</string>
+    <string name="InlineFeatureOff">끄기</string>
+    <string name="InlineFeatures">특징</string>
+    <string name="InlineMathResult">인라인 결과</string>
+    <string name="InlineMathResultHint">결과는 \"=\" 다음에 회색으로 표시됩니다. Space는 그것을 삽입하고, 삽입 직후 Backspace는 그것을 취소합니다.
+계산기, 통화, 단위 및 시간대</string>
+    <string name="InlineMeasureImperial">임페리얼</string>
+    <string name="InlineMeasureMetric">미터법
+측정 시스템</string>
+    <string name="InlineRatesUpdated">환율이 %1$s로 업데이트되었습니다.</string>
+    <string name="InlineShowResults">결과 표시</string>
+    <string name="InlineTapToCopy">예시를 탭하여 복사하세요.</string>
+    <string name="InlineTimeZones">시간대</string>
+    <string name="InlineUnits">측정 단위</string>
+    <string name="Links">링크</string>
+    <string name="MeliorAccentColor">meliorGram 악센트</string>
+    <string name="MeliorAccountDetails">계정 및 채팅 세부정보</string>
+    <string name="MeliorAppearanceBackup">외모 백업</string>
+    <string name="MeliorAppearanceFileError">모양새 파일을 읽거나 저장할 수 없습니다.</string>
+    <string name="MeliorAppearanceRestored">수입된 모습</string>
+    <string name="MeliorAppearanceSaved">외형 내보내기</string>
+    <string name="MeliorBadgeDeveloper">meliorGram 개발자</string>
+    <string name="MeliorBadgeImported">배지 가져옴</string>
+    <string name="MeliorBadgeInvalid">이 배지 인증서는 유효하지 않거나 만료되었습니다.</string>
+    <string name="MeliorBadgePreview">뱃지 미리보기</string>
+    <string name="MeliorBadgeSupporter">meliorGram 서포터</string>
+    <string name="MeliorBrandIconInfo">meliorGram 디자인 키트에서.</string>
+    <string name="MeliorChatBlur">채팅블러</string>
+    <string name="MeliorChatBlurStrength">블러 강도</string>
+    <string name="MeliorChatFolders">채팅 폴더</string>
+    <string name="MeliorChatOpacity">채팅 표면 불투명도</string>
+    <string name="MeliorChatsSection">채팅</string>
+    <string name="MeliorDefaultIconInfo">표준 meliorGram 아이콘입니다.</string>
+    <string name="MeliorDefaultStyle">기본값</string>
+    <string name="MeliorDesignPreset">디자인 프리셋</string>
+    <string name="MeliorDraftCounter">초안 문자 수</string>
+    <string name="MeliorDraftCounterInfo">입력할 때 문자 수 계산</string>
+    <string name="MeliorExportAppearance">수출 모습</string>
+    <string name="MeliorExteraIconInfo">원본 exteraGram 아이콘입니다.</string>
+    <string name="MeliorHidePhoneLocalInfo">이 장치에서 전화번호를 숨깁니다. 개인 정보 보호 및 보안을 사용하여 텔레그램에서 볼 수 있는 사람을 변경하세요.</string>
+    <string name="MeliorImportAppearance">임포트 외관</string>
+    <string name="MeliorImportBadge">배지 인증서 가져오기</string>
+    <string name="MeliorInterface">인터페이스
+인터페이스 요소 및 유리</string>
+    <string name="MeliorInterfaceStyle">인터페이스 스타일</string>
+    <string name="MeliorLegacyStyle">레거시</string>
+    <string name="MeliorMediaSection">미디어</string>
+    <string name="MeliorNativeAppearance">글꼴, 풍선 및 사용자 정의 색상</string>
+    <string name="MeliorPresetAlive">Alive Design</string>
+    <string name="MeliorPresetGlass">Liquid Glass</string>
+    <string name="MeliorPresetInfo">Liquid Glass 및 Material You는 Android 및 기기 지원에 따라 다릅니다.</string>
+    <string name="MeliorPresetMaterial">Material You</string>
+    <string name="MeliorPresetPine">소나무</string>
+    <string name="MeliorProfileSpoilerInfo">프로필에 숨겨진 값을 탭하면 표시됩니다. 이러한 옵션은 이 장치에만 영향을 미칩니다.</string>
+    <string name="MeliorQuietComposer">조용한 작곡가</string>
+    <string name="MeliorQuietComposerInfo">입력하는 동안 AI 및 서식 있는 텍스트 단축키 숨기기</string>
+    <string name="MeliorSettings">meliorGram 환경 설정</string>
+    <string name="MeliorSpoilerId">아이디 스포일러</string>
+    <string name="MeliorSpoilerPhone">전화번호 스포일러
+기본값은 현재 디자인을 따릅니다. 레거시에서는 사이드 메뉴와 불투명한 채팅 패널을 사용합니다.</string>
+    <string name="MeliorUpstream">exteraGram 기반</string>
+    <string name="MeliorUseThemeValue">테마 값 사용</string>
+    <string name="MeliorVersion">meliorGram %1$s by Mezz Software</string>
+    <string name="NewFabStyle">플로팅버튼</string>
+    <string name="NewPlayerStyle">플레이어</string>
+    <string name="NewProfileActionsStyle">프로필 버튼</string>
+    <string name="Preferences">exteraGram 환경 설정</string>
+    <string name="ShowForwardsCount">앞으로 카운트 표시</string>
+    <string name="ShowTranslateChatButtonLocked">다른 번역 제공업체를 선택하거나 **Telegram Premium**를 구독하세요.</string>
+    <string name="SourceCode">소스코드</string>
+    <string name="StickerTimeHidden">숨김</string>
+    <string name="StickerTimeMode">스티커의 시간</string>
+    <string name="StickerTimeSide">온더사이드</string>
+    <string name="SwipeActions">스와이프 동작</string>
+    <string name="SwipeActionsBehavior">행동
+루프를 사용하면 첫 번째 작업이 마지막 작업 바로 다음에 옵니다. 역방향 스크롤을 사용하면 손가락으로 목록이 이동합니다.</string>
+    <string name="SwipeActionsDisabled">장애인</string>
+    <string name="SwipeActionsEnabled">액션</string>
+    <string name="SwipeActionsInfo">메시지를 왼쪽으로 스와이프하고 손가락을 떼지 않은 채 위나 아래로 움직여 작업을 선택하세요.</string>
+    <string name="SwipeActionsLoop">루프 액션</string>
+    <string name="SwipeActionsOrderInfo">동작을 탭하여 켜거나 끄고, 드래그하여 재정렬하세요. 최상위 작업은 일반 스와이프로 실행됩니다.</string>
+    <string name="SwipeActionsReversed">역방향 스크롤</string>
+    <string name="TabCounterUnmuted">음소거 해제됨</string>
+    <string name="TransitionAnimation">전환 애니메이션</string>
+    <string name="TransitionAnimationAosp">AOSP
+AOSP는 더 부드러운 Spring 전환인 기본 Android 창 전환을 사용합니다.</string>
+    <string name="TransitionAnimationSpring">봄</string>
+    <string name="WidePosts">와이드포스트</string>
+    <string name="AutoRunWidgetsInfo">끄면 메시지의 위젯을 눌렀을 때만 실행됩니다.</string>
+    <string name="GlassMessageMenuInfo">메시지 메뉴, 상단 메뉴, 반응 표시줄에 반투명 유리 효과를 적용합니다.</string>
+    <string name="InlineDocArithmetic">산술과 함수</string>
+    <string name="InlineDocArithmeticInfo">괄호, 거듭제곱, 함수, 진법</string>
+    <string name="InlineDocBasesText">bin, oct, hex는 수를 다른 진법으로 표시하고 dec(x, n)은 x를 n진수로 해석합니다.</string>
+    <string name="InlineDocCurrenciesInfo">통화, 암호화폐 및 Telegram Stars</string>
+    <string name="InlineDocCurrencyText">\"to\" 또는 \"in\"이 없으면 기본 통화로 변환합니다.</string>
+    <string name="InlineDocDurationsText">기간을 일, 시간, 분으로 나누어 표시합니다.</string>
+    <string name="InlineDocFunctionsText">함수와 상수입니다. 인수는 세미콜론 또는 쉼표 뒤에 공백을 넣어 구분하세요.</string>
+    <string name="InlineDocPercentText">+ 또는 − 뒤의 백분율은 왼쪽 숫자를 기준으로 계산합니다.</string>
+    <string name="InlineDocShorthandsText">\"k\"는 천, \"kk\"는 백만을 뜻합니다. \"thousand\"와 \"million\"도 사용할 수 있습니다.</string>
+    <string name="InlineDocUnitsText">\"to\" 또는 \"in\"이 없으면 다른 단위계의 수치를 내 단위계로 바꾸고, 같은 단위계의 수치는 읽기 쉬운 단위로 바꿉니다.</string>
+    <string name="InlineMathResultInfo">계산기, 통화, 단위 및 시간대</string>
+    <string name="InlineMeasureSystem">단위계</string>
+    <string name="MeliorInterfaceOptions">인터페이스 요소 및 유리 효과</string>
+    <string name="MeliorStyleInfo">기본값은 현재 디자인을 사용합니다. 클래식은 사이드 메뉴와 불투명한 채팅 패널을 사용합니다.</string>
+    <string name="SwipeActionsBehaviorInfo">순환을 켜면 마지막 동작 뒤에 첫 동작이 이어집니다. 스크롤 방향을 바꾸면 목록이 손가락을 따라 움직입니다.</string>
+    <string name="TransitionAnimationInfo">AOSP는 Android 기본 화면 전환을 사용하고, Spring은 더 부드럽게 전환합니다.</string>
+    <string name="MeliorAccentHint">시스템 액센트, 견본 또는 나만의 HEX 색상을 선택하세요.</string>
+    <string name="MeliorAccentIris">아이리스</string>
+    <string name="MeliorAccentPalette">악센트 팔레트</string>
+    <string name="MeliorAccentSearch">색상을 찾거나 #RRGGBB를 입력하세요.</string>
+    <string name="MeliorAccentSolar">솔라</string>
+    <string name="MeliorAutoUpdates">GitHub 릴리스를 자동으로 확인하세요</string>
+    <string name="MeliorAvailableSpace">기기 내 무료</string>
+    <string name="MeliorAxis">블러 방향</string>
+    <string name="MeliorAxisAll">양방향</string>
+    <string name="MeliorAxisHorizontal">가로</string>
+    <string name="MeliorAxisVertical">수직</string>
+    <string name="MeliorBadgeDetail">이 meliorGram 역할은 서명된 Mezz Software 인증서를 사용하여 이 장치에서 확인됩니다.</string>
+    <string name="MeliorBadgeSparkles">meliorGram 뱃지에 반짝반짝</string>
+    <string name="MeliorBlurDecay">페이드 타임</string>
+    <string name="MeliorBlurLevel">흐림 강도
+모션 블러에는 Android 12 이상이 필요합니다.</string>
+    <string name="MeliorBubbleRadius">버블 코너</string>
+    <string name="MeliorBubbleTails">메시지 말풍선</string>
+    <string name="MeliorCardInset">카드 옆 여백</string>
+    <string name="MeliorCardRadius">카드 반경</string>
+    <string name="MeliorCertAccount">텔레그램 ID %1$s</string>
+    <string name="MeliorCertExpired">이 인증서는 만료되었습니다.</string>
+    <string name="MeliorCertExpires">유효기간</string>
+    <string name="MeliorCertExported">인증서를 내보냈습니다.</string>
+    <string name="MeliorCertMissing">이 계정에 설치된 배지 인증서가 없습니다.</string>
+    <string name="MeliorCertOwner">인증서가 다른 계정에 속해 있습니다.</string>
+    <string name="MeliorCertPickerError">Android에서 파일 선택기를 열 수 없습니다.</string>
+    <string name="MeliorCertRemove">인증서 제거</string>
+    <string name="MeliorCertRemoveConfirm">배지가 이 장치에서 제거됩니다. 동일한 인증서를 다시 가져와서 복원할 수 있습니다.</string>
+    <string name="MeliorCertSignature">인증서 서명이 meliorGram 발급자와 일치하지 않습니다.</string>
+    <string name="MeliorCertStatus">현재 인증서</string>
+    <string name="MeliorCertStorageInfo">인증서는 텔레그램 계정에 연결되어 있습니다. 동일한 계정으로 다른 장치에서 사용하기 위해 복사본을 내보낼 수 있습니다.</string>
+    <string name="MeliorCertWriteError">이 파일에 인증서를 쓸 수 없습니다.</string>
+    <string name="MeliorCertificates">뱃지 증서</string>
+    <string name="MeliorCharacters">캐릭터 : %1$d</string>
+    <string name="MeliorCheckNow">지금 확인하세요</string>
+    <string name="MeliorComfortable">편안하다</string>
+    <string name="MeliorCompact">콤팩트</string>
+    <string name="MeliorComposerInfo">메시지 입력 영역의 높이를 변경합니다.</string>
+    <string name="MeliorComposerSize">작곡가 키</string>
+    <string name="MeliorCopyReport">진단 요약 복사</string>
+    <string name="MeliorCounterInfo">메시지 필드 위의 문자 수가 표시되는 방식을 선택합니다.</string>
+    <string name="MeliorCounterRing">진행 표시줄 있음</string>
+    <string name="MeliorCounterStyle">캐릭터 카운터 스타일</string>
+    <string name="MeliorCounterText">텍스트만</string>
+    <string name="MeliorCustomAccent">커스텀 HEX 액센트</string>
+    <string name="MeliorCustomAccentError">6개의 16진수 숫자를 사용하세요(예: #8EC2FF).</string>
+    <string name="MeliorDensityInfo">설정 행의 높이와 간격을 조정합니다.</string>
+    <string name="MeliorDesignPreview">현재 채팅 모습 미리보기</string>
+    <string name="MeliorDevice">이 장치</string>
+    <string name="MeliorExportBadge">내 배지 내보내기</string>
+    <string name="MeliorExteraBadge">exteraGram 배지</string>
+    <string name="MeliorExtras">엑스트라</string>
+    <string name="MeliorFall">아이콘을 드롭하려면 흔들거나 탭하세요.</string>
+    <string name="MeliorFlatComposer">플랫 컴포저 버튼</string>
+    <string name="MeliorFolderInfo">폴더 스트립에 이름을 표시하고 폴더 기호를 숨깁니다.</string>
+    <string name="MeliorFolderNamesOnly">아이콘이 없는 폴더 이름</string>
+    <string name="MeliorGlassStrength">유리 굴절</string>
+    <string name="MeliorGlyphFilled">채워진 북마크</string>
+    <string name="MeliorGlyphOutline">개요 북마크</string>
+    <string name="MeliorGlyphTelegram">오리지널 텔레그램</string>
+    <string name="MeliorInspiredGalaxy">삼성 갤럭시에서 영감을 받은</string>
+    <string name="MeliorInspiredIPhone">아이폰을 모티브로 한</string>
+    <string name="MeliorInspiredMezz">Mezz Software</string>
+    <string name="MeliorInspiredNord">원플러스에서 영감을 받은</string>
+    <string name="MeliorInspiredPixel">Google Pixel에서 영감을 받음</string>
+    <string name="MeliorInspiredXiaomi">Xiaomi HyperOS에서 영감을 얻었습니다</string>
+    <string name="MeliorInterfaceInfo">채팅 및 설정의 레이아웃, 컨트롤 및 모양을 선택하세요.</string>
+    <string name="MeliorLabAvatar">슈빈을 프로필 사진으로 설정</string>
+    <string name="MeliorLabAvatarError">슈빈님의 사진을 준비하지 못했습니다.</string>
+    <string name="MeliorLabAvatarInfo">현재 계정의 텔레그램 프로필 사진으로 마스코트를 업로드하시겠습니까?</string>
+    <string name="MeliorLabDrop">인터페이스 삭제</string>
+    <string name="MeliorLabDropInfo">눈에 보이는 줄이 떨어져서 저절로 돌아옵니다.</string>
+    <string name="MeliorLabGlitch">결함이 있는 인터페이스
+디스플레이 결함처럼 행을 오프셋하고 늘립니다.
+임시 시각 효과, 점프스케어 및 프로필 사진을 보려면 Shvin의 연구실을 열어보세요.</string>
+    <string name="MeliorLabJump">점핑 슈빈</string>
+    <string name="MeliorLabJumpInfo">상단의 마스코트를 튕기게 만듭니다.
+뇌절개술 후 인터페이스</string>
+    <string name="MeliorLabReset">인터페이스 복원</string>
+    <string name="MeliorLabResetInfo">현재 효과를 즉시 종료합니다.</string>
+    <string name="MeliorLabScene">인터페이스 실험</string>
+    <string name="MeliorLabScream">슈빈 점프스케어</string>
+    <string name="MeliorLabScreamInfo">Shvin을 표시하고 현재 미디어 볼륨에서 짧고 큰 소리를 재생합니다.</string>
+    <string name="MeliorLabShake">흔들어서 인터페이스 깨짐</string>
+    <string name="MeliorLabShakeInfo">이 화면이 열려 있는 동안 가속도계를 활성화합니다.</string>
+    <string name="MeliorLabStrength">효과강도</string>
+    <string name="MeliorLabZeroG">무중력</string>
+    <string name="MeliorLabZeroGInfo">위쪽으로 떠 있는 보이는 행을 보냅니다.
+현재 레이아웃을 사용하거나 클래식 서랍 및 채팅 컨트롤로 다시 전환하세요.
+유리 패널 뒤의 배경을 굴절시킵니다. 안드로이드 13 이상.</string>
+    <string name="MeliorMaterialExtras">부가소재 스타일링</string>
+    <string name="MeliorMotionNone">꺼짐</string>
+    <string name="MeliorMotionReset">모션 설정 재설정</string>
+    <string name="MeliorMotionResetInfo">기본값을 복원하고 모션 블러 및 타이핑 효과를 끕니다.</string>
+    <string name="MeliorMotionSoft">소프트</string>
+    <string name="MeliorMotionSpring">봄</string>
+    <string name="MeliorMotionTitle">모션효과</string>
+    <string name="MeliorNoReleases">아직 공개 릴리스가 없습니다.</string>
+    <string name="MeliorOriginalIconInfo">Mezz Software의 오리지널 런처 아이콘</string>
+    <string name="MeliorPermanent">만료 없음</string>
+    <string name="MeliorPlayground">놀이터</string>
+    <string name="MeliorPresetCosmic">우주 표류</string>
+    <string name="MeliorPresetGalaxy">갤럭시소프트</string>
+    <string name="MeliorPresetLabel">%1$s · %2$s</string>
+    <string name="MeliorPresetMiuix">미우익스</string>
+    <string name="MeliorPresetNord">노드펄스</string>
+    <string name="MeliorPrivacyTimer">10초 후에 공개된 세부정보를 자동으로 숨깁니다.</string>
+    <string name="MeliorQuickAccounts">설정에서 이름을 탭하여 계정을 전환하세요</string>
+    <string name="MeliorQuickAccountsInfo">두 개 이상의 계정이 로그인되어 있는 경우 기본 설정 화면에 별도의 버튼을 표시합니다.</string>
+    <string name="MeliorReleaseHistory">출시 이력</string>
+    <string name="MeliorReportInfo">앱 버전, 기기, 안드로이드 버전 및 외관 모드.</string>
+    <string name="MeliorRestartNow">다시 시작</string>
+    <string name="MeliorSavedGlyph">저장된 메시지 아이콘</string>
+    <string name="MeliorSavedGlyphInfo">최신 설정 화면의 아이콘을 변경합니다.</string>
+    <string name="MeliorScrollBlur">모션블러
+이동 방향을 따라 스크롤 목록을 흐리게 만듭니다. 스크롤이 멈추면 효과가 사라집니다.</string>
+    <string name="MeliorScrollEntrance">스크롤하는 동안 행에 애니메이션 적용
+스크롤하는 동안 화면에 들어갈 때 행에 애니메이션을 적용합니다.</string>
+    <string name="MeliorScrollTitle">스크롤</string>
+    <string name="MeliorSendMotion">보내기 버튼 애니메이션</string>
+    <string name="MeliorSendMotionInfo">보내기 버튼이 나타나면 전환을 선택하세요.</string>
+    <string name="MeliorSettingMotionInfo">meliorGram 설정 패널 및 버튼의 애니메이션 방식을 선택합니다.</string>
+    <string name="MeliorSettingsDensity">간격 설정</string>
+    <string name="MeliorSettingsMotion">설정 애니메이션</string>
+    <string name="MeliorSettingsSavedMessages">설정에 저장된 메시지</string>
+    <string name="MeliorSettingsSavedMessagesInfo">기본 설정 화면에 저장된 메시지 바로가기 표시</string>
+    <string name="MeliorSpoilerIdHelp">탭할 때까지 숫자 계정 ID를 숨깁니다.</string>
+    <string name="MeliorSpoilerPhoneHelp">설정이나 프로필에서 번호를 탭하면 표시됩니다.</string>
+    <string name="MeliorSpoilerUsername">사용자 이름 스포일러</string>
+    <string name="MeliorSpoilerUsernameHelp">탭할 때까지 사용자 이름을 숨깁니다.</string>
+    <string name="MeliorSpoilersInOtherProfiles">다른 프로필의 스포일러
+다른 사용자의 프로필을 볼 때 활성화된 스포일러를 적용합니다.</string>
+    <string name="MeliorSwitchAccount">계정 전환</string>
+    <string name="MeliorSystemAccent">시스템 컬러</string>
+    <string name="MeliorSystemSettings">안드로이드 앱 권한 및 저장 공간</string>
+    <string name="MeliorTools">도구</string>
+    <string name="MeliorTypingDuration">타이핑 효과 지속 시간</string>
+    <string name="MeliorTypingEffectsInfo">새 글자가 들어 올려 현재 채팅의 강조 색상을 잠시 선택합니다.</string>
+    <string name="MeliorTypingLift">레터리프트</string>
+    <string name="MeliorTypingPulse">입력한 글자와 보내기 버튼에 애니메이션을 적용합니다.</string>
+    <string name="MeliorTypingSendPulse">보내기 버튼을 펄스하세요</string>
+    <string name="MeliorTypingSendPulseInfo">입력하는 동안 전송 버튼에 작은 바운스를 제공합니다.</string>
+    <string name="MeliorTypingTitle">타이핑 효과</string>
+    <string name="MeliorUnmeteredUpdates">무제한 네트워크에서만</string>
+    <string name="MeliorUpdateFailed">GitHub 릴리스를 확인할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="MeliorMaterialExtrasInfo">둥근 카드, 색상이 지정된 설정 아이콘 및 행 사이에 더 많은 공간이 있습니다.</string>
+    <string name="MeliorBlurRequires">모션 블러는 Android 12 이상에서 사용할 수 있습니다.</string>
+    <string name="MeliorLabGlitchInfo">화면 오류처럼 행을 밀고 늘립니다.</string>
+    <string name="MeliorLabInfo">슈빈의 실험실에서 일시적인 시각 효과, 깜짝 연출, 프로필 사진을 이용할 수 있습니다.</string>
+    <string name="MeliorLabLobotomy">전두엽 절제술을 받은 인터페이스</string>
+    <string name="MeliorLabLobotomyInfo">잠시 행을 비틀고 납작하게 만듭니다.</string>
+    <string name="MeliorLayoutModeInfo">현재 레이아웃을 사용하거나 클래식 사이드 메뉴와 채팅 조작으로 돌아갑니다.</string>
+    <string name="MeliorLensInfo">유리 패널 뒤의 배경을 굴절시킵니다. Android 13 이상에서 사용할 수 있습니다.\n이 독은 KernelSU Manager를 기반으로 합니다.</string>
+    <string name="MeliorMaterialInfo">탐색, 채팅 헤더, 스위치, 슬라이더, 프로필 동작 및 플레이어에 exteraGram의 Material 컨트롤을 사용합니다.</string>
+    <string name="MeliorMotionInfo">스크롤, 모션 블러, 새 글자가 나타나는 효과를 조정합니다.</string>
+    <string name="MeliorScrollBlurInfo">목록을 스크롤하는 방향으로 흐리게 처리합니다. 멈추면 효과가 사라집니다.</string>
+    <string name="MeliorScrollEntranceInfo">스크롤할 때 화면에 나타나는 행에 애니메이션을 적용합니다.</string>
+    <string name="MeliorShvin">슈빈</string>
+    <string name="MeliorShvinCaption">슈빈은 meliorGram의 공식 밈 마스코트입니다. 설정을 너무 진지하게 받아들이지 않도록 가끔 찾아옵니다.</string>
+    <string name="MeliorSpoilersInOtherProfilesHelp">다른 사용자의 프로필을 볼 때도 활성화된 스포일러를 적용합니다.</string>
 </resources>

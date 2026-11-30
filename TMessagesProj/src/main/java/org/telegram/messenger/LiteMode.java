@@ -13,6 +13,8 @@ import android.os.SystemClock;
 import androidx.annotation.RequiresApi;
 import androidx.core.math.MathUtils;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
@@ -216,11 +218,17 @@ public class LiteMode {
     }
 
     public static boolean isEnabled(int flag) {
+        if ((flag == FLAG_CHAT_BLUR || flag == FLAG_LIQUID_GLASS) && ExteraConfig.getMeliorLegacyInterface()) {
+            return false;
+        }
+        if (flag == FLAG_LIQUID_GLASS && ExteraConfig.meliorMaterialEnabled()) return false;
+        if ((flag == FLAG_LIQUID_GLASS || flag == FLAG_CHAT_BLUR) && ExteraConfig.meliorDockEnabled() && !isPowerSaverApplied()) return true;
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;
         }
-        return (getValue() & preprocessFlag(flag)) > 0;
+        final int enabled = getValue();
+        return (enabled & preprocessFlag(flag)) > 0;
     }
 
     public static boolean isEnabledSetting(int flag) {

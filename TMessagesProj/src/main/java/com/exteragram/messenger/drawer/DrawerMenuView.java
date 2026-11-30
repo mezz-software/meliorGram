@@ -27,11 +27,18 @@ import android.widget.ScrollView;
 import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.DividerCell;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.InviteContactsActivity;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.getString;
 
 import androidx.annotation.NonNull;
 
@@ -45,6 +52,7 @@ public class DrawerMenuView extends ScrollView {
 
     private final LinearLayout container;
     private Runnable onItemClick;
+    private Runnable onStatusClick;
 
     private final Paint topGradientPaint = new Paint();
     private LinearGradient topGradient;
@@ -66,19 +74,24 @@ public class DrawerMenuView extends ScrollView {
         this.onItemClick = onItemClick;
     }
 
+    public void setOnStatusClick(Runnable onStatusClick) {
+        this.onStatusClick = onStatusClick;
+    }
+
     public void clearMenu() {
         container.removeAllViews();
     }
 
     public void rebuildMenu(int currentAccount, BaseFragment fragment) {
         clearMenu();
+        boolean classic = ExteraConfig.getMeliorLegacyInterface();
+        int padding = classic ? 0 : dp(CONTAINER_VERTICAL_PADDING_DP);
+        container.setPadding(0, padding, 0, padding + AndroidUtilities.navigationBarHeight);
         var menuContext = MainMenuHelper.createMenuContext(currentAccount, fragment);
         boolean hasVisibleItems = false;
         boolean pendingDivider = false;
 
-        for (int i = 0; i < MainMenuLayout.getMainMenuLayout().size(); i++) {
-            int id = MainMenuLayout.getMainMenuLayout().get(i);
-
+        for (int id : MainMenuLayout.getDrawerMenuLayout()) {
             if (id == MainMenuItem.DIVIDER.getId()) {
                 if (hasVisibleItems) {
                     pendingDivider = true;
@@ -92,36 +105,66 @@ public class DrawerMenuView extends ScrollView {
             }
 
             if (pendingDivider) {
-                var divider = new View(getContext());
-                divider.setBackgroundColor(Theme.getDividerColor(null));
-                container.addView(divider, createDividerLayoutParams());
+                addDivider(classic);
                 pendingDivider = false;
             }
 
             for (var info : items) {
-                var itemView = new DrawerMenuItemView(getContext());
-                itemView.setMenuItem(id, currentAccount, info.iconRes(), info.text());
-                itemView.setOnClickListener(v -> {
-                    if (onItemClick != null) {
-                        onItemClick.run();
-                    }
-                    if (info.onClick() != null) {
-                        info.onClick().run();
-                    }
-                });
-                if (info.onLongClick() != null) {
-                    itemView.setOnLongClickListener(v -> {
-                        if (onItemClick != null) {
-                            onItemClick.run();
-                        }
-                        info.onLongClick().run();
-                        return true;
-                    });
+                addItem(currentAccount, id, info.iconRes(), info.text(), info.onClick(), info.onLongClick(), true);
+            }
+            if (classic && id == MainMenuItem.PROFILE.getId()) {
+                var user = UserConfig.getInstance(currentAccount).getCurrentUser();
+                if (user != null && user.premium) {
+                    boolean hasStatus = DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0;
+                    addItem(currentAccount, 15, hasStatus ? R.drawable.msg_status_edit : R.drawable.msg_status_set,
+                            getString(hasStatus ? R.string.ChangeEmojiStatus : R.string.SetEmojiStatus),
+                            onStatusClick, null, false);
                 }
-                container.addView(itemView);
             }
             hasVisibleItems = true;
         }
+
+        if (classic) {
+            addDivider(true);
+            addItem(currentAccount, 7, R.drawable.msg_invite, getString(R.string.InviteFriends),
+                    () -> fragment.presentFragment(new InviteContactsActivity()), null, true);
+            addItem(currentAccount, 13, R.drawable.msg_help, getString(R.string.TelegramFeatures),
+                    () -> Browser.openUrl(fragment.getContext(), getString(R.string.TelegramFeaturesUrl)), null, true);
+        }
+    }
+
+    private void addDivider(boolean classic) {
+        if (classic) {
+            container.addView(new DividerCell(getContext()));
+        } else {
+            var divider = new View(getContext());
+            divider.setBackgroundColor(Theme.getDividerColor(null));
+            container.addView(divider, createDividerLayoutParams());
+        }
+    }
+
+    private void addItem(int currentAccount, int id, int icon, CharSequence text,
+                         Runnable click, Runnable longClick, boolean dismissDrawer) {
+        var itemView = new DrawerMenuItemView(getContext());
+        itemView.setMenuItem(id, currentAccount, icon, text);
+        itemView.setOnClickListener(v -> {
+            if (dismissDrawer && onItemClick != null) {
+                onItemClick.run();
+            }
+            if (click != null) {
+                click.run();
+            }
+        });
+        if (longClick != null) {
+            itemView.setOnLongClickListener(v -> {
+                if (onItemClick != null) {
+                    onItemClick.run();
+                }
+                longClick.run();
+                return true;
+            });
+        }
+        container.addView(itemView);
     }
 
     public void updateUnreadCounters(int currentAccount) {
@@ -138,7 +181,7 @@ public class DrawerMenuView extends ScrollView {
             var child = container.getChildAt(i);
             if (child instanceof DrawerMenuItemView itemView) {
                 itemView.updateColors();
-            } else {
+            } else if (!(child instanceof DividerCell)) {
                 child.setBackgroundColor(Theme.getDividerColor(null));
             }
         }
@@ -158,7 +201,7 @@ public class DrawerMenuView extends ScrollView {
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
         super.dispatchDraw(canvas);
-        if (getScrollY() > 0) {
+        if (!ExteraConfig.getMeliorLegacyInterface() && getScrollY() > 0) {
             canvas.save();
             canvas.translate(0, getScrollY());
             canvas.drawRect(0, 0, getWidth(), dp(16), topGradientPaint);

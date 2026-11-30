@@ -1,3 +1,7 @@
 <resources>
+    <color name="melior_jade">#20B77A</color>
+    <color name="melior_mint">#61E9AB</color>
+    <color name="melior_pine">#102D24</color>
+    <color name="melior_frost">#F2FFF8</color>
     <color name="melior_launcher_background">#123E30</color>
 </resources>

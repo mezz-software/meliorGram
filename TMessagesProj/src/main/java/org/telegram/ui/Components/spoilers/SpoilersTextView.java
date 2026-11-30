@@ -91,6 +91,10 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
         setTypeface(AndroidUtilities.regular());
     }
 
+    public boolean isSpoilerRevealed() {
+        return isSpoilersRevealed;
+    }
+
     public void reveal() {
         if (isSpoilersRevealed || revealInProgress) return;
         // setText() can leave the old layout in place until the next traversal.

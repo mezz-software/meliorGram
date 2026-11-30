@@ -382,7 +382,7 @@ public class SlideChooseView extends FrameLayout {
     }
 
     private boolean canUseMaterialSlider() {
-        return ExteraConfig.getNewSliderStyle()
+        return ExteraConfig.materialSliderStyle()
                 && optionsStr != null
                 && optionsStr.length > 1
                 && dashedFrom < 0

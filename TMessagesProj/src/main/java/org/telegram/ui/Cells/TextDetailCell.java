@@ -39,10 +39,15 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
 import org.telegram.ui.Components.spoilers.SpoilersTextView;
+import org.telegram.ui.Components.TextStyleSpan;
+import android.text.SpannableString;
+import android.text.Spanned;
 
 public class TextDetailCell extends FrameLayout implements Theme.Colorable {
 
     public final SpoilersTextView textView;
+    private boolean protectedValue;
+    private CharSequence revealedSecondaryValue;
     public final LinkSpanDrawable.LinksTextView valueTextView;
     public final LinkSpanDrawable.LinksTextView rightValueTextView;
     private final TextView showMoreTextView = null;
@@ -197,7 +202,40 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
         );
     }
 
+    public void setSpoilerValue(CharSequence text, CharSequence value, boolean divider, boolean protect) {
+        setSpoilerValue(text, value, value, divider, protect);
+    }
+
+    public void setSpoilerValue(CharSequence text, CharSequence label, CharSequence value, boolean divider, boolean protect) {
+        if (protect && !TextUtils.isEmpty(text)) {
+            TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
+            run.flags = TextStyleSpan.FLAG_STYLE_SPOILER;
+            SpannableString masked = new SpannableString(text.toString());
+            masked.setSpan(new TextStyleSpan(run), 0, masked.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text = masked;
+        }
+        setTextAndValue(text, protect ? label : value, divider);
+        protectedValue = protect && !TextUtils.isEmpty(text);
+        if (protectedValue && label != value) {
+            revealedSecondaryValue = value;
+            textView.allowClickSpoilers = false;
+        }
+    }
+
+    public boolean revealProtectedValue() {
+        if (!protectedValue || textView.isSpoilerRevealed()) return false;
+        textView.reveal();
+        if (revealedSecondaryValue != null) {
+            valueTextView.setText(revealedSecondaryValue);
+            revealedSecondaryValue = null;
+        }
+        return true;
+    }
+
     public void setTextAndValue(CharSequence text, CharSequence value, boolean divider) {
+        protectedValue = false;
+        revealedSecondaryValue = null;
+        textView.allowClickSpoilers = true;
         textView.setText(text);
         valueTextView.setText(value);
         rightValueTextView.setVisibility(View.GONE);
@@ -206,6 +244,9 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     }
 
     public void setTextAndValue(CharSequence text, CharSequence value, CharSequence value2, boolean divider) {
+        protectedValue = false;
+        revealedSecondaryValue = null;
+        textView.allowClickSpoilers = true;
         textView.setText(text);
         valueTextView.setText(value);
         rightValueTextView.setVisibility(View.VISIBLE);
@@ -270,7 +311,7 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     }
 
     public String getText() {
-        return (String) textView.getText();
+        return textView.getText() == null ? null : textView.getText().toString();
     }
 
     @Override
@@ -297,7 +338,7 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     @Override
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        final CharSequence text = textView.getText();
+        final CharSequence text = protectedValue && !textView.isSpoilerRevealed() ? "••••" : textView.getText();
         final CharSequence valueText = valueTextView.getText();
         if (!TextUtils.isEmpty(text) && !TextUtils.isEmpty(valueText)) {
             info.setText((contentDescriptionValueFirst ? valueText : text) + ": " + (contentDescriptionValueFirst ? text : valueText));

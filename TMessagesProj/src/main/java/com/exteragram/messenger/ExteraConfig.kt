@@ -216,7 +216,10 @@ var disableNotificationDelay by BooleanPref(false)
 var filterZalgo by BooleanPref(true)
 var downloadSpeedBoost by IntegerPref(0)
 var uploadSpeedBoost by BooleanPref(false)
-var hidePhoneNumber by BooleanPref(false)
+var meliorSpoilerPhone by BooleanPref(true)
+var meliorSpoilerId by BooleanPref(false)
+var meliorSpoilerUsername by BooleanPref(true)
+var meliorSpoilersInOtherProfiles by BooleanPref(true)
 var showIdAndDc by IntegerPref(1)
 var defaultProfileTab by EnumPref(DefaultProfileTab.DEFAULT)
 var hideArchiveFolder by BooleanPref(false)
@@ -230,7 +233,7 @@ fun setProxyDisabledOn(condition: ProxyDisableCondition, disable: Boolean) {
     doNotUseProxy = if (disable) doNotUseProxy or condition.flag else doNotUseProxy and condition.flag.inv()
 }
 
-var customSavePath by StringPref("exteraGram")
+var customSavePath by StringPref("meliorGram")
 
 var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()
@@ -264,13 +267,21 @@ var sectionsSeparatedHeaders: Boolean
         sectionsSeparatedHeadersPreference = if (dividerStyle == DividerStyle.SEGMENTS) true else value
     }
 var newLoadingStyle by BooleanPref(true)
+fun materialLoadingStyle(): Boolean = meliorMaterialEnabled() || newLoadingStyle
 var newSliderStyle by BooleanPref(true)
+fun materialSliderStyle(): Boolean = meliorMaterialEnabled() || newSliderStyle
 var newSwitchStyle by BooleanPref(true)
+fun materialSwitchStyle(): Boolean = meliorMaterialEnabled() || newSwitchStyle
 var newChatHeaderStyle by BooleanPref(false)
+fun materialChatHeaderStyle(): Boolean = meliorMaterialEnabled() || newChatHeaderStyle
 var newNavigationBarStyle by BooleanPref(false)
+fun materialNavigationBarStyle(): Boolean = !meliorDockEnabled() && (meliorMaterialEnabled() || newNavigationBarStyle)
 var newFabStyle by BooleanPref(false)
+fun materialFabStyle(): Boolean = meliorMaterialEnabled() || newFabStyle
 var newProfileActionsStyle by BooleanPref(false)
+fun materialProfileActionsStyle(): Boolean = meliorMaterialEnabled() || newProfileActionsStyle
 var newPlayerStyle by BooleanPref(false)
+fun materialPlayerStyle(): Boolean = meliorMaterialEnabled() || newPlayerStyle
 var playerCoverColors by BooleanPref(false)
 var playerMiniCoverColors by BooleanPref(false)
 var lyricsOnline by BooleanPref(false)
@@ -292,18 +303,60 @@ var gooeyAvatarAnimation by BooleanPref(true)
 var customThemes by BooleanPref(true)
 var predictiveBackIntensity by FloatPref(1.0f)
 var transitionAnimation by EnumPref(TransitionAnimation.SPRING)
-val springAnimations get() = transitionAnimation == TransitionAnimation.SPRING
-val aospTransitions get() = transitionAnimation == TransitionAnimation.AOSP
-val springSwipeback get() = transitionAnimation != TransitionAnimation.DEFAULT
+val springAnimations get() = !meliorLegacyInterface && transitionAnimation == TransitionAnimation.SPRING
+val aospTransitions get() = !meliorLegacyInterface && transitionAnimation == TransitionAnimation.AOSP
+val springSwipeback get() = !meliorLegacyInterface && transitionAnimation != TransitionAnimation.DEFAULT
 
 // Blur Preferences
 var glassOutlineStyle by EnumPref(GlassOutlineStyle.GLARE)
 var glassMessageMenu by BooleanPref(true)
 var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
+var meliorChatBlurStrength by IntegerPref(100)
+var meliorChatOpacity by IntegerPref(-1)
+var meliorLegacyInterface by BooleanPref(false)
+var meliorDraftCounter by BooleanPref(false)
+var meliorQuietComposer by BooleanPref(false)
+// Reuse the stored preset key so existing Material You users keep their choice.
+var meliorDesignPreset by StringPref("")
+fun meliorMaterialEnabled(): Boolean = !meliorLegacyInterface && meliorDesignPreset == "MATERIAL_YOU"
+var meliorSettingsDensity by StringPref("DEFAULT")
+var meliorSettingsMotion by StringPref("DEFAULT")
+var meliorScrollEntrance by BooleanPref(true)
+var meliorTypingEffects by BooleanPref(false)
+var meliorTypingSendPulse by BooleanPref(true)
+var meliorTypingLift by IntegerPref(3)
+var meliorTypingDuration by IntegerPref(280)
+var meliorLabShake by BooleanPref(false)
+var meliorLabStrength by IntegerPref(2)
+var meliorMotionBlur by BooleanPref(false)
+var meliorMotionBlurLevel by IntegerPref(35)
+var meliorMotionBlurDecay by IntegerPref(70)
+var meliorMotionBlurAxis by StringPref("ALL")
+var meliorMaterialExtras by BooleanPref(true)
+var meliorMaterialSeed by IntegerPref(0)
+var meliorKernelGlass by BooleanPref(false)
+fun meliorDockEnabled() = meliorKernelGlass && !meliorMaterialEnabled() && !meliorLegacyInterface && android.os.Build.VERSION.SDK_INT >= 33
+var meliorAutoUpdate by BooleanPref(true)
+var meliorUnmeteredUpdates by BooleanPref(false)
+var meliorPrivacyTimer by BooleanPref(true)
+var meliorCardRadius by IntegerPref(22)
+var meliorCardInset by IntegerPref(14)
+var meliorBadgeSparkles by BooleanPref(true)
+var meliorSavedGlyph by StringPref("BOOKMARK")
+var meliorQuickAccounts by BooleanPref(true)
+var meliorSettingsSavedMessages by BooleanPref(true)
+var meliorComposerSize by IntegerPref(0)
+var meliorCounterStyle by StringPref("DEFAULT")
+var meliorSendMotion by StringPref("CLASSIC")
+var meliorGlassStrength by IntegerPref(125)
+var meliorFolderNamesOnly by BooleanPref(false)
 
 // Event icon style
 var eventType by IntegerPref(0)
-var navigationDrawer by BooleanPref(false)
+var navigationDrawerSetting by BooleanPref(false, "navigationDrawer")
+var navigationDrawer: Boolean
+    get() = meliorLegacyInterface || navigationDrawerSetting
+    set(value) { navigationDrawerSetting = value }
 var immersiveDrawerAnimation by BooleanPref(false)
 var hideNavigationBarLabels by BooleanPref(false)
 
@@ -552,8 +605,9 @@ fun getAvatarCorners(size: Float, px: Boolean = false, forum: Boolean = false): 
 
 @JvmOverloads
 fun getAvatarCorners(size: Float, px: Boolean, type: AvatarCornerType, allowSingleRadius: Boolean = true): Int {
-    if (avatarCorners == 0f) return 0
-    var radius = avatarCorners * size / 56.0f
+    val corners = avatarCorners
+    if (corners == 0f) return 0
+    var radius = corners * size / 56.0f
     if (!px) radius = dp(radius).toFloat()
     if (!singleCornerRadius || !allowSingleRadius) {
         radius = when (type) {

@@ -79,6 +79,8 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     private static final int DRAWER_REMAINING_WIDTH_DP = 56;
     private static final int DRAWER_ROUNDING_MAX_DP = 24;
     private static final int HEADER_HEIGHT_DP = 160;
+    private static final int CLASSIC_HEADER_HEIGHT_DP = 148;
+    private static final int CLASSIC_DRAWER_WIDTH_DP = 320;
     private static final int POPUP_MAX_WIDTH_DP = 340;
     private static final int POPUP_WIDTH_PADDING_DP = 16;
     private static final int POPUP_VERTICAL_OFFSET_DP = 16;
@@ -272,6 +274,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
         accountPickerView.setOnAccountLongClick((account, view) -> showAccountPreview(account));
 
         menuView.setOnItemClick(() -> closeDrawer(true));
+        menuView.setOnStatusClick(this::showStatusSelect);
     }
 
     private void showStatusSelect() {
@@ -529,7 +532,8 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     }
 
     private void refreshContents() {
-        headerView.updateUserInfo();
+        headerView.setClassicAppearance(ExteraConfig.getMeliorLegacyInterface());
+        updateColors();
         accountPickerView.loadAccounts();
 
         BaseFragment fragment = getLastFragment();
@@ -605,6 +609,9 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     }
 
     private float getNavigationLayoutTranslation(float progress) {
+        if (ExteraConfig.getMeliorLegacyInterface()) {
+            return 0;
+        }
         if (ExteraConfig.getImmersiveDrawerAnimation()) {
             return drawerWidth * progress;
         }
@@ -661,7 +668,10 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
         int alpha;
         int r, g, b;
 
-        if (ExteraConfig.getImmersiveDrawerAnimation() && !AndroidUtilities.isTablet()) {
+        if (ExteraConfig.getMeliorLegacyInterface()) {
+            alpha = (int) (0x99 * p);
+            r = g = b = 0;
+        } else if (ExteraConfig.getImmersiveDrawerAnimation() && !AndroidUtilities.isTablet()) {
             alpha = (int) (MAX_ALPHA_IMMERSIVE * p);
             int bgColor = Theme.getColor(COLOR_KEY_DRAWER_BACKGROUND);
             r = Color.red(bgColor);
@@ -680,7 +690,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        if (child == drawerPanel && !ExteraConfig.getImmersiveDrawerAnimation()) {
+        if (child == drawerPanel && !ExteraConfig.getMeliorLegacyInterface() && !ExteraConfig.getImmersiveDrawerAnimation()) {
             float tr = cachedTopRightRadius >= 0 ? cachedTopRightRadius : dp(DRAWER_ROUNDING_MAX_DP);
             float br = cachedBottomRightRadius >= 0 ? cachedBottomRightRadius : dp(DRAWER_ROUNDING_MAX_DP);
 
@@ -1354,7 +1364,8 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     }
 
     private void updateColors() {
-        drawerPanel.setBackgroundColor(Theme.getColor(COLOR_KEY_DRAWER_BACKGROUND));
+        drawerPanel.setBackgroundColor(Theme.getColor(ExteraConfig.getMeliorLegacyInterface()
+                ? Theme.key_chats_menuBackground : COLOR_KEY_DRAWER_BACKGROUND));
         headerView.updateColors();
         accountPickerView.updateColors();
         menuView.updateColors();
@@ -1362,11 +1373,22 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     }
 
     private int calculateDrawerWidth() {
+        if (ExteraConfig.getMeliorLegacyInterface()) {
+            if (AndroidUtilities.isTablet()) {
+                return dp(CLASSIC_DRAWER_WIDTH_DP);
+            }
+            var screen = AndroidUtilities.getRealScreenSize();
+            return Math.min(dp(CLASSIC_DRAWER_WIDTH_DP), Math.min(screen.x, screen.y) - dp(DRAWER_REMAINING_WIDTH_DP));
+        }
         return Math.min(dp(DRAWER_MAX_WIDTH_DP), AndroidUtilities.displaySize.x - dp(DRAWER_REMAINING_WIDTH_DP));
     }
 
     private void applyDrawerPanelPadding() {
-        drawerPanel.setPadding(0, AndroidUtilities.statusBarHeight, 0, 0);
+        boolean classic = ExteraConfig.getMeliorLegacyInterface();
+        drawerPanel.setPadding(0, classic ? 0 : AndroidUtilities.statusBarHeight, 0, 0);
+        var headerParams = (LinearLayout.LayoutParams) headerView.getLayoutParams();
+        headerParams.height = classic ? dp(CLASSIC_HEADER_HEIGHT_DP) + AndroidUtilities.statusBarHeight : dp(HEADER_HEIGHT_DP);
+        headerView.setLayoutParams(headerParams);
     }
 
     private int getPopupWidth() {

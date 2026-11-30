@@ -85,6 +85,16 @@ public class AppIconsActivity extends BaseFragment {
     private FrameLayout buttonContainer;
     private ButtonWithCounterView button;
 
+    private final boolean meliorOnly;
+
+    public AppIconsActivity() {
+        this(false);
+    }
+
+    public AppIconsActivity(boolean meliorOnly) {
+        this.meliorOnly = meliorOnly;
+    }
+
     private AppIcon appliedIcon;
     private AppIcon previewIcon;
 
@@ -221,6 +231,9 @@ public class AppIconsActivity extends BaseFragment {
         }
 
         for (AppIcon icon : icons) {
+            if (meliorOnly && !AppIcon.DEFAULT_ID.equals(icon.id) && !"Mezz Software".equals(icon.authorName)) {
+                continue;
+            }
             items.add(AppIconCell.Factory.asAppIcon(icon, icon == previewIcon));
         }
     }

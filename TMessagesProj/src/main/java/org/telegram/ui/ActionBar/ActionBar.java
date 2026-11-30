@@ -346,7 +346,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
         final float fullRadius = dp(23);
         if (hasAvatar) {
-            final boolean material3Style = ExteraConfig.getNewChatHeaderStyle();
+            final boolean material3Style = ExteraConfig.materialChatHeaderStyle();
             final int avatarSizeDp = ChatHeaderUiHelper.getChatAvatarSizeDp();
             final int avatarSize = ChatHeaderUiHelper.getAvatarSizePx(avatarSizeDp);
             final int avatarRadius = ChatHeaderUiHelper.getAvatarRadius(avatarSizeDp, isForum);

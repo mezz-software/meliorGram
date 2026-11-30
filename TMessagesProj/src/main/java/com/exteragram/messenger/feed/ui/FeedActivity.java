@@ -552,7 +552,7 @@ public class FeedActivity extends BaseFragment implements NotificationCenter.Not
         if (!(layoutParams instanceof ViewGroup.MarginLayoutParams marginLayoutParams)) {
             return;
         }
-        int leftMargin = dp(ExteraConfig.getNewChatHeaderStyle() ? 12 : 0) + headerAvatarShift;
+        int leftMargin = dp(ExteraConfig.materialChatHeaderStyle() ? 12 : 0) + headerAvatarShift;
         if (marginLayoutParams.leftMargin != leftMargin) {
             marginLayoutParams.leftMargin = leftMargin;
             chatContainer.chatActivity.avatarContainer.setLayoutParams(marginLayoutParams);

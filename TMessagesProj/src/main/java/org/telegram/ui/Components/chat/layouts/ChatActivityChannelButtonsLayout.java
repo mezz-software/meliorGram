@@ -80,6 +80,9 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
         this.colorProvider = colorProvider;
         this.resourcesProvider = resourcesProvider;
 
+        if (com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface()) {
+            setBackgroundColor(Theme.getColor(Theme.key_chat_messagePanelBackground, resourcesProvider));
+        }
         container = new FrameLayout(context);
         container.setClipToOutline(true);
         container.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, dp(24)));
@@ -89,6 +92,8 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
     /** also called on every theme update (Theme.Colorable) */
     @Override
     public void updateColors() {
+        if (com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface())
+            setBackgroundColor(Theme.getColor(Theme.key_chat_messagePanelBackground, resourcesProvider));
         for (ButtonHolder holder : buttonHolders) {
             if (holder != null && holder.button != null) {
                 holder.button.updateColors();
@@ -127,6 +132,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
                 48
             );
 
+            button.setDrawSurface(!com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface());
             if (buttonId == BUTTON_GIFT) {
                 button.setContentDescription(getString(R.string.ProfileActionsGift));
             } else if (buttonId == BUTTON_DIRECT) {
@@ -417,7 +423,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        if (child == container && containerDrawable != null) {
+        if (child == container && containerDrawable != null && !com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface()) {
             tmpRect.set(
                 totalWidthLeft + dp(1), 0,
                 getMeasuredWidth() - dp(1) - totalWidthRight,

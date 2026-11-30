@@ -1309,7 +1309,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                     body.left - b.left, body.top - b.top,
                     boundProps.shaderRadii[0], boundProps.shaderRadii[2], boundProps.shaderRadii[4], boundProps.shaderRadii[6],
                     thickness,
-                    boundProps.liquidIntensity,
+                    boundProps.liquidIntensity * (com.exteragram.messenger.ExteraConfig.getMeliorGlassStrength() / 100f),
                     boundProps.liquidIndex,
                     backgroundColor,
                     originX - sL, originY - sT,

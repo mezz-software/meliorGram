@@ -4143,6 +4143,7 @@ public class Theme {
             themesDict.put(themeInfo.name, themeInfo);
         }
 
+
         String themesString = themeConfig.getString("themes2", null);
 
         int remoteVersion = themeConfig.getInt("remote_version", 0);
@@ -4191,6 +4192,7 @@ public class Theme {
         ThemeInfo applyingTheme = null;
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         try {
+            restoreColorsAfterMeliorPresets(preferences, themeConfig);
             final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
 
             String theme = preferences.getString("theme", null);
@@ -6636,6 +6638,24 @@ public class Theme {
 
     public static ThemeInfo getCurrentNightTheme() {
         return currentNightTheme;
+    }
+
+    private static void restoreColorsAfterMeliorPresets(SharedPreferences preferences, SharedPreferences themeConfig) {
+        restoreColorsAfterMeliorPresets(preferences, "theme", "nighttheme");
+        restoreColorsAfterMeliorPresets(themeConfig, "lastDayTheme", "lastDarkTheme");
+    }
+
+    private static void restoreColorsAfterMeliorPresets(SharedPreferences settings, String... keys) {
+        for (String key : keys) {
+            String value = settings.getString(key, "");
+            if (value == null) continue;
+            String standard = switch (value) {
+                case "Melior Glass Dark", "Melior Alive Dark", "Melior Pine Dark", "Melior Galaxy Dark", "Melior Nord Dark", "Melior Cosmic" -> "Night";
+                case "Melior Glass Light", "Melior Alive Light", "Melior Pine Light", "Melior Galaxy Light", "Melior Nord Light" -> "Day";
+                default -> null;
+            };
+            if (standard != null) settings.edit().putString(key, standard).apply();
+        }
     }
 
     public static boolean isCurrentThemeNight() {
@@ -9320,7 +9340,10 @@ public class Theme {
         if (key == key_divider && !resolvingDividerColor && ExteraConfig.getDividerStyle() != DividerStyle.LINE) {
             return 0x00ffffff;
         }
-        return getRawColor(key, isDefault, ignoreAnimation);
+        int original = getRawColor(key, isDefault, ignoreAnimation);
+        if (currentTheme == null || ApplicationLoader.applicationContext == null) return original;
+        return com.exteragram.messenger.preferences.appearance.MeliorAccentPalette.resolve(key, original);
+
     }
 
     private static boolean resolvingDividerColor;

@@ -33,6 +33,7 @@ import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.preferences.appearance.MeliorKernelDock;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.feed.FeedController;
 import com.exteragram.messenger.feed.ui.FeedActivity;
@@ -153,6 +154,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private UpdateLayoutWrapper updateLayoutWrapper;
     private FrameLayout tabsViewWrapper;
     private MainTabsLayout tabsView;
+    private MeliorKernelDock kernelDock;
+    private int pendingDockTab = -1;
+    private final Runnable openPendingDockTab = () -> {
+        if (pendingDockTab == -1 || viewPager.isScrollInProgress()) {
+            return;
+        }
+        final int index = pendingDockTab;
+        pendingDockTab = -1;
+        if (kernelDock != null && kernelDock.hasTab(index)) {
+            this.tabs[index].performClick();
+        }
+    };
     private BlurredBackgroundDrawable tabsViewBackground;
     private View fadeView;
     private ViewPositionWatcher viewPositionWatcher;
@@ -364,9 +377,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts2", true).apply();
             }
             if (Build.VERSION.SDK_INT >= 23 && UserConfig.getInstance(currentAccount).syncContacts && !hasPermission && MessagesController.getGlobalNotificationsSettings().getBoolean("askAboutContacts2", true)) {
-                tabs[INDEX_CONTACTS].setCounter("!", true, true);
+                setTabCounter(INDEX_CONTACTS, "!", true, true);
             } else {
-                tabs[INDEX_CONTACTS].setCounter(null, true, true);
+                setTabCounter(INDEX_CONTACTS, null, true, true);
             }
         }
     }
@@ -388,7 +401,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         if (contentView != null) {
             Bulletin.removeDelegate(contentView);
+            contentView.removeCallbacks(openPendingDockTab);
         }
+        pendingDockTab = -1;
         super.createView(context);
         tabletLayout = false;
 
@@ -517,6 +532,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkUi_contactsOrFeedTabVisible(false);
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
 
+        kernelDock = null;
         selectTab(viewPager.getCurrentPosition(), false);
 
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
@@ -551,9 +567,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
 
         tabsViewWrapper = new FrameLayout(context);
-        tabsViewWrapper.setOnClickListener(v -> {});
         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsUiHelper.getTabsViewHeightDp(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         tabsViewWrapper.setClipToPadding(false);
+        tabsViewWrapper.setClipChildren(false);
+        if (Build.VERSION.SDK_INT >= 33 && ExteraConfig.meliorDockEnabled() && iBlur3SourceTabGlass != null) {
+            kernelDock = new MeliorKernelDock(context, contentView, iBlur3SourceTabGlass, currentAccount,
+                index -> {
+                    pendingDockTab = index;
+                    openPendingDockTab.run();
+                }, index -> {
+                    pendingDockTab = -1;
+                    return tabs[index].performLongClick();
+                });
+            // The original views keep their positions for the existing tab popup menus.
+            tabsView.setVisibility(View.INVISIBLE);
+            tabsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            tabsView.setFillAvailableWidth(true);
+            updateKernelDockTabs();
+            updateKernelDockAppearance();
+            kernelDock.updateUser(getUserConfig().getCurrentUser());
+            tabsViewWrapper.addView(kernelDock.getView(), LayoutHelper.createFrame(
+                LayoutHelper.MATCH_PARENT, MainTabsUiHelper.getTabsViewHeightDp() + MeliorKernelDock.EXTRA_BACKDROP_HEIGHT_DP, Gravity.BOTTOM));
+        } else {
+            tabsViewWrapper.setOnClickListener(v -> {});
+        }
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
@@ -575,16 +612,47 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
 
         final int unreadCount = MessagesStorage.getInstance(currentAccount).getMainUnreadCount();
-        if (unreadCount > 0) {
-            final String unreadCountFmt = LocaleController.formatNumber(unreadCount, ',');
-            tabs[INDEX_CHATS].setCounter(unreadCountFmt, false, animated);
-        } else {
-            tabs[INDEX_CHATS].setCounter(null, false, animated);
-        }
+        final String unread = unreadCount > 0 ? LocaleController.formatNumber(unreadCount, ',') : null;
+        setTabCounter(INDEX_CHATS, unread, false, animated);
         if (tabs[INDEX_FEED] != null && isFeedTabEnabled()) {
             final int feedUnreadCount = FeedController.getInstance(currentAccount).getUnreadCount();
-            tabs[INDEX_FEED].setCounter(feedUnreadCount > 0 ? LocaleController.formatNumber(feedUnreadCount, ',') : null, false, animated);
+            setTabCounter(INDEX_FEED, feedUnreadCount > 0 ? LocaleController.formatNumber(feedUnreadCount, ',') : null, false, animated);
         }
+    }
+
+    private void setTabCounter(int index, String count, boolean alert, boolean animated) {
+        tabs[index].setCounter(count, alert, animated);
+        if (kernelDock != null) {
+            kernelDock.updateCounter(index, count, alert);
+        }
+    }
+
+    private void updateKernelDockTabs() {
+        if (kernelDock == null) return;
+        ArrayList<MeliorKernelDock.Tab> items = new ArrayList<>(4);
+        items.add(new MeliorKernelDock.Tab(INDEX_CHATS, getString(R.string.MainTabsChats), R.drawable.tabs_chats_24, R.drawable.tabs_chats_active_24));
+        if (isFeedTabEnabled()) {
+            items.add(new MeliorKernelDock.Tab(INDEX_FEED, getString(R.string.Feed), R.drawable.ic_feed, R.drawable.ic_feed_filled));
+        } else if (hasContactsOrFeedTab()) {
+            items.add(new MeliorKernelDock.Tab(INDEX_CONTACTS, getString(R.string.MainTabsContacts), R.drawable.tabs_contacts_24, R.drawable.tabs_contact_active_24));
+        }
+        items.add(getUserConfig().showCallsTab ?
+            new MeliorKernelDock.Tab(INDEX_CALLS, getString(R.string.MainTabsCalls), R.drawable.tabs_calls_24, R.drawable.tabs_calls_active_24) :
+            new MeliorKernelDock.Tab(INDEX_SETTINGS, getString(R.string.Settings), R.drawable.outline_profile_settings, R.drawable.filled_profile_settings));
+        items.add(new MeliorKernelDock.Tab(INDEX_PROFILE, getString(R.string.MainTabsProfile), 0, 0));
+        kernelDock.updateTabs(items, viewPager.getCurrentPosition(), !ExteraConfig.getHideNavigationBarLabels());
+
+        final int horizontalPadding = dp(32);
+        tabsView.setPadding(horizontalPadding, tabsView.getPaddingTop(), horizontalPadding, tabsView.getPaddingBottom());
+        tabsView.setMaxWidth(dp(MeliorKernelDock.MIN_TAB_WIDTH_DP * items.size() + 64));
+    }
+
+    private void updateKernelDockAppearance() {
+        if (kernelDock == null) return;
+        kernelDock.updateAppearance(
+            resourceProvider != null ? resourceProvider.isDark() : Theme.isCurrentThemeDark(),
+            getThemedColor(Theme.key_glass_tabSelected), getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
+            getThemedColor(Theme.key_glass_targetMainTabs), !org.telegram.messenger.LiteMode.isPowerSaverApplied());
     }
 
     public boolean openCallsSelector(View anchor) {
@@ -860,6 +928,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (currentFragment instanceof TabFragmentDelegate) {
             ((TabFragmentDelegate) currentFragment).updateMainTabsVisibility();
         }
+        if (pendingDockTab != -1) {
+            // Let the pager finish its animation and unlock notifications before switching again.
+            contentView.post(openPendingDockTab);
+        }
     }
 
     @Override
@@ -1009,6 +1081,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             GlassTabView tab = tabs[a];
             tab.setSelected(indexToPosition(a) == position, animated);
         }
+        if (kernelDock != null) kernelDock.updateSelection(position);
     }
 
     public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
@@ -1287,6 +1360,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabs != null && tabs[INDEX_PROFILE] != null) {
                 tabs[INDEX_PROFILE].updateUserAvatar(currentAccount);
             }
+            if (kernelDock != null) kernelDock.updateUser(getUserConfig().getCurrentUser());
         } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
             checkContactsTabBadge();
         } else  if (id == NotificationCenter.proxySettingsChanged) {
@@ -1330,6 +1404,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public void onFragmentDestroy() {
         Bulletin.removeDelegate(this);
         Bulletin.removeDelegate(contentView);
+        pendingDockTab = -1;
+        if (contentView != null) {
+            contentView.removeCallbacks(openPendingDockTab);
+        }
 
         if (viewPositionWatcher != null) {
             viewPositionWatcher.shutdown();
@@ -1385,11 +1463,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return;
         }
 
+        View dockView = kernelDock != null ? kernelDock.getView() : tabsView;
         if (!isBottomTabsEnabled()) {
-            tabsView.setClickable(false);
-            tabsView.setEnabled(false);
-            tabsView.setAlpha(0f);
-            tabsView.setVisibility(View.GONE);
+            dockView.setClickable(false);
+            dockView.setEnabled(false);
+            dockView.setAlpha(0f);
+            dockView.setVisibility(View.GONE);
             return;
         }
 
@@ -1403,10 +1482,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));
         MainTabsUiHelper.applyTabsVisibilityScale(tabsViewWrapper, tabsView, scale);
-        tabsView.setClickable(factor > 0.5f);
-        tabsView.setEnabled(factor > 0.5f);
-        tabsView.setAlpha(animatorTabsVisible.getAlphaValue());
-        tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        dockView.setClickable(kernelDock == null && factor > 0.5f);
+        dockView.setEnabled(factor > 0.5f);
+        dockView.setAlpha(animatorTabsVisible.getAlphaValue());
+        dockView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        if (kernelDock != null) kernelDock.invalidateBackdrop();
     }
 
     private void checkUi_contactsOrFeedTabVisible(boolean animated) {
@@ -1414,6 +1494,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             final boolean feedTabVisible = isFeedTabEnabled();
             tabsView.setViewVisible(tabs[INDEX_FEED], feedTabVisible, animated);
             tabsView.setViewVisible(tabs[INDEX_CONTACTS], !feedTabVisible && getUserConfig().showContactsTab, animated);
+            updateKernelDockTabs();
         }
     }
 
@@ -1421,6 +1502,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (tabsView != null) {
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callTabsVisible, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callTabsVisible, animated);
+            updateKernelDockTabs();
         }
     }
 
@@ -1587,8 +1669,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
         MainTabsUiHelper.setBlurBounds(tabsCapturePosition, contentView, navigationBarHeight + updateLayoutHeight);
-        final int bottom = (int) tabsCapturePosition.bottom;
-        final int top = (int) tabsCapturePosition.top;
+        final int bottom = kernelDock != null ? contentView.getMeasuredHeight() - navigationBarHeight - updateLayoutHeight : (int) tabsCapturePosition.bottom;
+        final int top = kernelDock != null ? Math.max(0, bottom - dp(
+            MainTabsUiHelper.getTabsViewHeightDp() + MeliorKernelDock.EXTRA_BACKDROP_HEIGHT_DP)) : (int) tabsCapturePosition.top;
 
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
@@ -1613,11 +1696,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final int height = fragmentView.getMeasuredHeight();
 
         blur3_updateFragmentsGlass();
-        final GlassSourceRenderNode source = getActiveTabSource();
+        final GlassSourceRenderNode source = kernelDock != null ? iBlur3SourceTabGlass : getActiveTabSource();
         if (source != null) {
             source.setSize(width, height);
             source.updateDisplayListIfNeeded();
         }
+        if (kernelDock != null) kernelDock.invalidateBackdrop();
     }
 
     private void blur3_updateFadeColors() {
@@ -1628,6 +1712,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void blur3_updateColors() {
+        updateKernelDockAppearance();
         blur3_updateFadeColors();
         if (tabsViewBackground != null) {
             tabsViewBackground.updateColors();

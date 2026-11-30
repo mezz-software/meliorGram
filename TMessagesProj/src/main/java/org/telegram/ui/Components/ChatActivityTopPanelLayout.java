@@ -48,7 +48,8 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
 
     @Override
     public void setPadding(int left, int top, int right, int bottom) {
-        super.setPadding(left, top, right, bottom);
+        boolean classic = com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface();
+        super.setPadding(classic ? 0 : left, classic ? 0 : top, classic ? 0 : right, classic ? 0 : bottom);
         checkBoundsAndClipping();
         invalidate();
     }
@@ -68,7 +69,7 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
 
         clipRectF.set(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight);
 
-        final float r = Math.min(dp(18), Math.min(clipRectF.width(), clipRectF.height()) / 2f);
+        final float r = com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface() ? 0 : Math.min(dp(18), Math.min(clipRectF.width(), clipRectF.height()) / 2f);
         clipPath.rewind();
         clipPath.addRoundRect(clipRectF, r, r, Path.Direction.CW);
 
@@ -106,7 +107,12 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (getMetadata().getTotalVisibility() == 0) return;
 
-        if (backgroundDrawable != null) {
+        if (com.exteragram.messenger.ExteraConfig.getMeliorLegacyInterface()) {
+            int save = canvas.save();
+            canvas.clipRect(clipRectF);
+            canvas.drawColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
+            canvas.restoreToCount(save);
+        } else if (backgroundDrawable != null) {
             backgroundDrawable.draw(canvas);
         }
 

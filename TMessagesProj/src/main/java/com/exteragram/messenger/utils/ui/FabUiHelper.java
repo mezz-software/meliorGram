@@ -42,7 +42,7 @@ public final class FabUiHelper {
     }
 
     public static boolean isMaterial3Fab() {
-        return ExteraConfig.getNewFabStyle();
+        return !ExteraConfig.getMeliorLegacyInterface() && ExteraConfig.materialFabStyle();
     }
 
     public static int getFabSizeDp() {
@@ -78,13 +78,13 @@ public final class FabUiHelper {
     }
 
     public static float getFabCornerRadiusDp() {
-        return ExteraConfig.getSquareFab()
+        return !ExteraConfig.getMeliorLegacyInterface() && ExteraConfig.getSquareFab()
                 ? UIUtil.getFabSquareCornerRadiusDp(getFabSizeDp())
                 : getFabSizeDp() / 2f;
     }
 
     public static float getSubFabBackgroundRadiusDp() {
-        if (ExteraConfig.getSquareFab()) {
+        if (!ExteraConfig.getMeliorLegacyInterface() && ExteraConfig.getSquareFab()) {
             return isMaterial3Fab() ? MATERIAL3_SUB_FAB_SQUARE_RADIUS_DP : DEFAULT_SUB_FAB_SQUARE_RADIUS_DP;
         }
         return (getFabSizeDp() - getSubFabPaddingDp() * 2f) / 2f;

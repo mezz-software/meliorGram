@@ -43,6 +43,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.WebStorage;
@@ -137,8 +138,11 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.ShareAlert;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.Components.spoilers.SpoilersTextView;
-import org.telegram.ui.Components.TextHelper;
 import org.telegram.ui.Components.TextStyleSpan;
+import org.telegram.ui.Components.spoilers.MeliorValueTextView;
+import com.exteragram.messenger.preferences.MeliorDesignLayout;
+import com.exteragram.messenger.preferences.MeliorMotion;
+import org.telegram.ui.Components.TextHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
@@ -198,6 +202,21 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private ImageView cameraImageView;
     private TextView titleView;
     private TextView subtitleView;
+    private String headerUsername, headerPhone;
+    private boolean headerValuesRevealed;
+    private final Runnable hideHeaderValues = () -> {
+        if (headerValuesRevealed && subtitleView != null) {
+            headerValuesRevealed = false;
+            updateHeaderSubtitle();
+        }
+    };
+
+    @Override public void onPause() {
+        super.onPause();
+        AndroidUtilities.cancelRunOnUIThread(hideHeaderValues);
+        hideHeaderValues.run();
+    }
+
     private TextView versionView;
     public boolean hasMainTabs;
     private MainTabsActivityController mainTabsActivityController;
@@ -275,6 +294,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onResume() {
         super.onResume();
+        setInfo();
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         updateMainTabsVisibility();
@@ -381,7 +401,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
         listView.setCaptureSectionsDecoratorAllowed(true);
         listView.adapter.setApplyBackground(false);
-        listView.setSections();
+        final MeliorDesignLayout design = MeliorDesignLayout.current();
+        if (design == null) {
+            listView.setSections();
+        } else {
+            listView.setSections(dp(design.getSectionInset()), dp(design.getSectionRadius()), false);
+        }
         listView.setSectionsDrawBackground(true);
         BaseFragmentSimpleGlass.setListViewParams(listView, 0, 0, dp(12), additionNavigationBarHeight + MainTabsUiHelper.getFloatingTabsPadding(hasMainTabs));
         listView.setClipToPadding(false);
@@ -420,6 +445,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         imageUpdater.setDelegate(this);
 
         topView = new FrameLayout(context);
+        final MeliorDesignLayout profileLayout = MeliorDesignLayout.current();
+        final boolean compactProfile = profileLayout != null && profileLayout.getCompactProfile();
 
         // the avatar is drawn above the list, where it can hide into the camera cutout as in the profile;
         // this view in the list takes its touches, its place and its press scale
@@ -430,7 +457,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 updateAvatarHide();
             }
         };
-        topView.addView(avatarTouchView, LayoutHelper.createFrame(120, 120, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 23 - 12, 0, 0));
+        topView.addView(avatarTouchView, LayoutHelper.createFrame(120, 120,
+            (compactProfile ? Gravity.START : Gravity.CENTER_HORIZONTAL) | Gravity.TOP, 0, 11, 0, 0));
         avatarTouchView.setOnClickListener(v -> {
             TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
             if (user == null) {
@@ -507,21 +535,44 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         titleView = new TextView(context);
         NotificationCenter.listenEmojiLoading(titleView);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, profileLayout != null ? profileLayout.getTitleSize() : 22);
         titleView.setTypeface(AndroidUtilities.bold());
-        titleView.setGravity(Gravity.CENTER);
+        titleView.setGravity(compactProfile ? Gravity.START | Gravity.CENTER_VERTICAL : Gravity.CENTER);
         titleView.setSingleLine();
         titleView.setEllipsize(TextUtils.TruncateAt.END);
-        topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
+        topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT,
+            Gravity.TOP, compactProfile && !LocaleController.isRTL ? 126 : 16, compactProfile ? 44 : 126,
+            compactProfile && LocaleController.isRTL ? 126 : 16, 0));
 
-        subtitleView = new TextView(context);
+        org.telegram.ui.Components.spoilers.SpoilersTextView spoiler = new org.telegram.ui.Components.spoilers.SpoilersTextView(context, getResourceProvider()) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                if (isClickable() && !isSpoilerRevealed() && spoilers.isEmpty()) return;
+                super.onDraw(canvas);
+            }
+        };
+        subtitleView = spoiler;
+        spoiler.allowClickSpoilers = false;
+        subtitleView.setOnClickListener(v -> {
+            if (!headerValuesRevealed) {
+                headerValuesRevealed = true;
+                spoiler.reveal();
+                AndroidUtilities.cancelRunOnUIThread(hideHeaderValues);
+                if (ExteraConfig.getMeliorPrivacyTimer()) AndroidUtilities.runOnUIThread(hideHeaderValues, 10000);
+
+            } else {
+                headerValuesRevealed = false;
+                updateHeaderSubtitle();
+            }
+        });
         subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         subtitleView.setTypeface(AndroidUtilities.regular());
-        subtitleView.setGravity(Gravity.CENTER);
-        subtitleView.setSingleLine();
+        subtitleView.setGravity(compactProfile ? Gravity.START | Gravity.CENTER_VERTICAL : Gravity.CENTER);
+        subtitleView.setMaxLines(1);
         subtitleView.setEllipsize(TextUtils.TruncateAt.END);
-        subtitleView.setTextIsSelectable(true);
-        topView.addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 168 - 12, 0, 0));
+        topView.addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT,
+            Gravity.TOP, compactProfile && !LocaleController.isRTL ? 126 : 16, compactProfile ? 75 : 156,
+            compactProfile && LocaleController.isRTL ? 126 : 16, 0));
 
         versionView = new TextView(context);
         versionView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
@@ -599,22 +650,50 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
         titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
-        final StringBuilder sb = new StringBuilder();
-        if (user != null && !ExteraConfig.getHidePhoneNumber()) {
-            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
-        }
-        final String username = UserObject.getPublicUsername(user);
-        if (username != null) {
-            if (!TextUtils.isEmpty(sb)) {
-                sb.append(" • ");
-            }
-            sb.append("@").append(username);
-        }
-        subtitleView.setText(sb);
-
+        String username = UserObject.getPublicUsername(user);
+        headerUsername = TextUtils.isEmpty(username) ? null : "@" + username;
+        headerPhone = TextUtils.isEmpty(user.phone) ? null : PhoneFormat.getInstance().format("+" + user.phone);
+        headerValuesRevealed = false;
+        updateHeaderSubtitle();
         versionView.setText(AppUtils.getVersionText());
     }
 
+    private void updateHeaderSubtitle() {
+        boolean hideUsername = headerUsername != null && ExteraConfig.getMeliorSpoilerUsername();
+        boolean hidePhone = headerPhone != null && ExteraConfig.getMeliorSpoilerPhone();
+        android.text.SpannableStringBuilder value = new android.text.SpannableStringBuilder();
+        appendHeaderValue(value, headerPhone, hidePhone);
+        appendHeaderValue(value, headerUsername, hideUsername);
+        subtitleView.setText(value);
+        subtitleView.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                if ((hidePhone || hideUsername) && !((org.telegram.ui.Components.spoilers.SpoilersTextView) host).isSpoilerRevealed()) {
+                    info.setText(null);
+                }
+            }
+        });
+        subtitleView.setClickable(hideUsername || hidePhone);
+    }
+
+    private void appendHeaderValue(android.text.SpannableStringBuilder value, String field, boolean hidden) {
+        if (TextUtils.isEmpty(field)) return;
+        if (value.length() > 0) value.append("  ·  ");
+        int start = value.length();
+        value.append(field);
+        if (hidden) {
+            org.telegram.ui.Components.TextStyleSpan.TextStyleRun run = new org.telegram.ui.Components.TextStyleSpan.TextStyleRun();
+            run.flags = org.telegram.ui.Components.TextStyleSpan.FLAG_STYLE_SPOILER;
+            value.setSpan(new org.telegram.ui.Components.TextStyleSpan(run), start, value.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+    }
+
+    public static void openMeliorAccountPicker(BaseFragment fragment) {
+        if (fragment.getParentActivity() == null) return;
+        AlertDialog picker = AlertsCreator.createAccountSelectDialog(fragment.getParentActivity(),
+                com.exteragram.messenger.utils.ui.AccountsUiHelper::switchTo);
+        if (picker != null) fragment.showDialog(picker);
+    }
 
     private int lastNavigationBarColor;
 
@@ -798,7 +877,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
 
-        items.add(UItem.asCustomShadow(topView, 200 - 12));
+        final MeliorDesignLayout layout = MeliorDesignLayout.current();
+        items.add(UItem.asCustomShadow(topView, layout == null ? 188 : layout.getProfileHeight()));
 
         final Set<String> suggestions = getMessagesController().pendingSuggestions;
         if (suggestions.contains("PREMIUM_GRACE")) {
@@ -816,7 +896,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             String phone = PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone);
             String formattedText = formatString(R.string.CheckPhoneNumber, phone);
             CharSequence title = formattedText;
-            if (ExteraConfig.getHidePhoneNumber()) {
+            if (ExteraConfig.getMeliorSpoilerPhone()) {
                 int index = formattedText.indexOf(phone);
                 if (index >= 0) {
                     SpannableStringBuilder builder = new SpannableStringBuilder(formattedText);
@@ -855,8 +935,22 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
         items.add(SettingCell.Factory.of(-2, 0xFF20B77A, 0xFF128859, R.drawable.melior_badge_supporter, getString(R.string.MeliorSettings)));
+        if (ExteraConfig.getMeliorSettingsSavedMessages()) {
+            items.add(SettingCell.Factory.of(-3, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom,
+                switch (ExteraConfig.getMeliorSavedGlyph()) {
+                    case "FILLED" -> R.drawable.chats_saved;
+                    case "TELEGRAM" -> R.drawable.msg_saved;
+                    default -> R.drawable.melior_saved;
+                }, getString(R.string.SavedMessages)));
+        }
 
         items.add(UItem.asShadow(null));
+
+        if (ExteraConfig.getMeliorQuickAccounts() && UserConfig.getActivatedAccountsCount() > 1) {
+            items.add(SettingCell.Factory.of(-4, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
+                R.drawable.settings_account, getString(R.string.MeliorSwitchAccount)));
+            items.add(UItem.asShadow(null));
+        }
 
         final boolean walletAbove = getConnectionsManager().getCurrentTime() - 1791538462 < 4 * 7 * 24 * 60 * 60;
         if (walletAbove && getMessagesController().config.walletAvailable.get()) {
@@ -997,7 +1091,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new MainPreferencesActivity());
                 break;
             case -2:
-                presentSettingFragment(new MeliorSettingsActivity());
+                presentSettingFragment(new MeliorSettingsActivity(true));
+                break;
+            case -4:
+                openMeliorAccountPicker(this);
+                break;
+            case -3:
+                Bundle savedArgs = new Bundle();
+                savedArgs.putLong("user_id", getUserConfig().getClientUserId());
+                presentSettingFragment(new ChatActivity(savedArgs));
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
@@ -1355,7 +1457,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         private final FrameLayout iconLayout;
         private final ImageView iconView;
         private final LinearLayout textLayout;
-        private final TextView titleView;
+        private final MeliorValueTextView titleView;
         private final TextView subtitleView;
         private final TextView valueView;
         private final boolean mini;
@@ -1373,7 +1475,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             setOrientation(HORIZONTAL);
 
             iconLayout = new FrameLayout(context);
-            iconLayout.setBackground(iconBackground = new Background());
+            iconLayout.setBackground(iconBackground = new Background(resourcesProvider));
 
             iconView = new ImageView(context);
             iconView.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1382,7 +1484,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             textLayout = new LinearLayout(context);
             textLayout.setOrientation(VERTICAL);
 
-            titleView = new TextView(context);
+            titleView = new MeliorValueTextView(context, resourcesProvider);
+            titleView.allowClickSpoilers = false;
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             titleView.setTypeface(AndroidUtilities.regular());
             textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 0));
@@ -1414,9 +1517,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             valueView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
             iconBackground.setDrawBorder(hasBackground && (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()));
 
-            var shouldApplyMonet = Theme.isCurrentThemeMonet();
-            var monetColor = Theme.getColor(Theme.key_chats_actionIcon);
-            if (hasBackground) {
+            var shouldApplyMonet = Theme.isCurrentThemeMonet() || ExteraConfig.meliorMaterialEnabled();
+            var monetColor = Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
+            if (plainIcon) {
+                iconView.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider), PorterDuff.Mode.SRC_IN);
+            } else if (hasBackground) {
                 iconView.setColorFilter(shouldApplyMonet ? monetColor : Color.WHITE, PorterDuff.Mode.SRC_IN);
             } else {
                 iconView.clearColorFilter();
@@ -1428,9 +1533,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             colors.add(Theme.key_windowBackgroundWhiteBlackText);
             colors.add(Theme.key_windowBackgroundWhiteGrayText);
             colors.add(Theme.key_windowBackgroundWhiteBlueText);
+            colors.add(Theme.key_chats_actionBackground);
+            colors.add(Theme.key_chats_actionIcon);
         }
 
         private boolean twoLines;
+        private boolean plainIcon;
+
+        @Override
+        public void setPressed(boolean pressed) {
+            boolean changed = pressed != isPressed();
+            super.setPressed(pressed);
+            if (changed && !mini) MeliorMotion.press(this, pressed);
+        }
 
         public void set(
             int iconColorTop, int iconColorBottom, int icon,
@@ -1438,18 +1553,26 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             CharSequence subtitle,
             CharSequence value
         ) {
-            hasBackground = iconColorTop != 0 || iconColorBottom != 0;
+            final MeliorDesignLayout layout = MeliorDesignLayout.current();
+            final boolean tile = iconColorTop != 0 || iconColorBottom != 0;
+            plainIcon = !mini && layout != null && layout.getPlainIcons() && tile;
+            hasBackground = tile && !plainIcon;
             iconLayout.setVisibility(icon != 0 ? View.VISIBLE : View.GONE);
             titleView.setTranslationX(icon == 0 ? dp(2) : 0);
             subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
 
+            iconLayout.setBackground(plainIcon ? null : iconBackground);
             iconBackground.setColor(iconColorTop, iconColorBottom);
             iconView.setImageResource(icon);
-            titleView.setText(title);
+            titleView.setProtectedValue(title, false);
             subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
             subtitleView.setText(subtitle);
             setValue(value);
             updateColors();
+        }
+
+        public boolean revealPersonalValue() {
+            return titleView.revealIfHidden();
         }
 
         public void setValue(CharSequence value) {
@@ -1461,7 +1584,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : MeliorDesignLayout.settingsRowHeight(50) + (twoLines ? 10 : 0)), MeasureSpec.EXACTLY)
             );
         }
 
@@ -1471,21 +1594,27 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             private LinearGradient gradient, strokeGradient;
             private final Matrix matrix = new Matrix();
             private int topColor, bottomColor;
+            private final Theme.ResourcesProvider resourcesProvider;
 
             public Background() {
+                this(null);
+            }
+
+            public Background(Theme.ResourcesProvider resourcesProvider) {
+                this.resourcesProvider = resourcesProvider;
                 strokePaint.setStyle(Paint.Style.STROKE);
                 strokeGradient = new LinearGradient(0, 0, 0, dp(28), new int[] { 0x4dffffff, 0, 0x1affffff }, new float[] { 0, 0.5f, 1 }, Shader.TileMode.CLAMP);
                 strokePaint.setShader(strokeGradient);
             }
 
             public void setColor(int topColor, int bottomColor) {
-                setColor(topColor, bottomColor, Theme.isCurrentThemeMonet() && (topColor != 0 || bottomColor != 0));
+                setColor(topColor, bottomColor, (Theme.isCurrentThemeMonet() || ExteraConfig.meliorMaterialEnabled()) && (topColor != 0 || bottomColor != 0));
             }
 
             public void setColor(int topColor, int bottomColor, boolean applyMonet) {
                 this.topColor = topColor;
                 this.bottomColor = bottomColor;
-                var monetColor = Theme.getColor(Theme.key_chats_actionBackground);
+                var monetColor = Theme.getColor(Theme.key_chats_actionBackground, resourcesProvider);
                 gradient = new LinearGradient(0, 0, 0, dp(28), new int[] { applyMonet ? monetColor : topColor, applyMonet ? monetColor : bottomColor }, new float[] { 0, 1 }, Shader.TileMode.CLAMP);
                 paint.setShader(gradient);
                 invalidateSelf();
@@ -1499,7 +1628,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             private boolean border;
             public void setDrawBorder(boolean drawBorder) {
-                this.border = drawBorder && !Theme.isCurrentThemeMonet() && ExteraConfig.getGlassOutlineStyle() == GlassOutlineStyle.GLARE;
+                this.border = drawBorder && !Theme.isCurrentThemeMonet() && !ExteraConfig.meliorMaterialEnabled() && ExteraConfig.getGlassOutlineStyle() == GlassOutlineStyle.GLARE;
             }
 
             @Override
@@ -1549,6 +1678,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
+                if (item.object == PersonalTitle.PROTECTED) {
+                    cell.titleView.setProtectedValue(item.text, true);
+                }
                 cell.getIconView().setScaleType(item.id == -1 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
             }
 
@@ -1566,6 +1698,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 //                item.subtext = subtitle; useless
                 item.textValue = value;
                 item.longValue = ((long) iconColorBottom << 32) | (iconColorTop & 0xFFFFFFFFL);
+                return item;
+            }
+
+            private enum PersonalTitle { PROTECTED }
+
+            public static UItem ofPersonal(int id, int iconColorTop, int iconColorBottom, int icon,
+                                           CharSequence title, CharSequence subtitle, boolean protect) {
+                UItem item = of(id, iconColorTop, iconColorBottom, icon, title, subtitle);
+                item.subtext = subtitle;
+                if (protect) item.object = PersonalTitle.PROTECTED;
                 return item;
             }
 

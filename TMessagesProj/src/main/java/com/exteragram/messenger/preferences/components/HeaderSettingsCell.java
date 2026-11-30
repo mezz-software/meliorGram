@@ -55,6 +55,10 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
     private Path shapePath;
 
     public HeaderSettingsCell(Context context) {
+        this(context, false);
+    }
+
+    public HeaderSettingsCell(Context context, boolean melior) {
         super(context);
 
         setOrientation(VERTICAL);
@@ -64,7 +68,10 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         Theme.ThemeInfo theme = Theme.getActiveTheme();
         int color = ContextCompat.getColor(context, R.color.ic_background);
 
-        if (theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (melior) {
+            color = android.graphics.Color.TRANSPARENT;
+            arrow = ContextCompat.getDrawable(context, R.drawable.melior_logo_round);
+        } else if (theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             color = MonetUtils.getColor(theme.isDark() ? "a2_800" : "a1_100");
             arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground_solid).mutate();
             arrow.setColorFilter(new PorterDuffColorFilter(MonetUtils.getColor(theme.isDark() ? "a1_200" : "a1_700"), PorterDuff.Mode.MULTIPLY));
@@ -88,7 +95,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-        titleTextView.setText(LocaleController.getString(R.string.Preferences));
+        titleTextView.setText(LocaleController.getString(melior ? R.string.MeliorSettings : R.string.Preferences));
         titleTextView.setLines(1);
         titleTextView.setMaxLines(1);
         titleTextView.setSingleLine(true);
@@ -107,8 +114,8 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         } catch (PackageManager.NameNotFoundException e) {
             throw new RuntimeException(e);
         }
-        var sb = new StringBuilder(BuildVars.BUILD_VERSION_STRING);
-        if (info != null) {
+        var sb = new StringBuilder(melior ? org.telegram.messenger.BuildConfig.MELIOR_VERSION_NAME : BuildVars.BUILD_VERSION_STRING);
+        if (!melior && info != null) {
             sb.append(" (").append(PackageInfoCompat.getLongVersionCode(info)).append(")");
         }
         subtitleTextView.setText(sb);

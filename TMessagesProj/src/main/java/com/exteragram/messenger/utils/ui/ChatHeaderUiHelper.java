@@ -61,7 +61,7 @@ public final class ChatHeaderUiHelper {
     }
 
     public static boolean isMaterial3ChatHeaderStyle() {
-        return ExteraConfig.getNewChatHeaderStyle();
+        return ExteraConfig.materialChatHeaderStyle();
     }
 
     public static int getChatAvatarSizeDp() {
@@ -99,7 +99,9 @@ public final class ChatHeaderUiHelper {
     }
 
     public static void applyChatHeaderGlassStyle(ActionBar actionBar) {
-        applyChatHeaderGlassStyle(actionBar, isMaterial3ChatHeaderStyle());
+        final boolean material3 = isMaterial3ChatHeaderStyle();
+        applyChatHeaderGlassStyle(actionBar, material3);
+        if (material3) return;
     }
 
     public static void applyChatHeaderGlassStyle(ActionBar actionBar, boolean material3Style) {

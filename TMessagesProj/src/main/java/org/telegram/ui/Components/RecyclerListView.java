@@ -1621,6 +1621,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                 if (onScrollListener != null) {
                     onScrollListener.onScrolled(recyclerView, dx, dy);
                 }
+                if (meliorScrollBlur == null) {
+                    meliorScrollBlur = com.exteragram.messenger.preferences.MeliorScrollBlur.create(RecyclerListView.this);
+                }
+                if (meliorScrollBlur != null) meliorScrollBlur.scroll(dx, dy);
                 if (selectorPosition != NO_POSITION) {
                     selectorRect.offset(-dx, -dy);
                     if (selectorDrawable != null) {
@@ -2590,6 +2594,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         return state;
     }
 
+    private com.exteragram.messenger.preferences.MeliorScrollBlur meliorScrollBlur;
+
     @Override
     public void onChildAttachedToWindow(View child) {
         if (getAdapter() instanceof SelectionAdapter) {
@@ -2605,6 +2611,14 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             child.setAccessibilityDelegate(null);
         }
         super.onChildAttachedToWindow(child);
+        if (getScrollState() != SCROLL_STATE_IDLE && child.getAnimation() == null
+                && com.exteragram.messenger.ExteraConfig.getMeliorScrollEntrance()
+                && com.exteragram.messenger.preferences.MeliorMotion.enabled(child)) {
+            android.view.animation.TranslateAnimation entrance = new android.view.animation.TranslateAnimation(0, 0, AndroidUtilities.dp(9), 0);
+            entrance.setDuration(175);
+            entrance.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            child.startAnimation(entrance);
+        }
     }
 
     @Override
@@ -2903,6 +2917,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     protected void onDetachedFromWindow() {
+        if (meliorScrollBlur != null) meliorScrollBlur.clear();
         super.onDetachedFromWindow();
         selectorPosition = NO_POSITION;
         selectorView = null;

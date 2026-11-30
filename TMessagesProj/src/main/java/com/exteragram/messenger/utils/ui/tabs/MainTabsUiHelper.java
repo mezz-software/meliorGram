@@ -74,7 +74,7 @@ public final class MainTabsUiHelper {
     }
 
     public static boolean isMaterial3NavigationBar() {
-        return ExteraConfig.getNewNavigationBarStyle();
+        return ExteraConfig.materialNavigationBarStyle();
     }
 
     private static int getMaterial3ContainerHeightDp() {

@@ -4,6 +4,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -32,6 +34,9 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     public static final int INPUT_BUBBLE_BOTTOM = 9;
 
     private WindowInsetsProvider windowInsetsProvider;
+    private boolean classicBackground;
+    private Theme.ResourcesProvider classicTheme;
+    private final Paint classicPaint = new Paint();
 
     private final View fadeView;
     private final FrameLayout inputIslandBubbleContainer;
@@ -74,6 +79,15 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     }
 
 
+
+    public void setClassicBackground(Theme.ResourcesProvider resourcesProvider) {
+        classicBackground = true;
+        classicTheme = resourcesProvider;
+    }
+
+    public int getInputBubbleBottomInsetDp() {
+        return classicBackground ? 0 : INPUT_BUBBLE_BOTTOM;
+    }
 
     public boolean drawInputBackground = true;
     public BlurredBackgroundDrawable blurredBackgroundDrawable;
@@ -142,7 +156,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     private void checkBlurredHeight(boolean force) {
         checkViewsPositions();
 
-        final int blurredHeight = inputBubbleHeightRound + dp(INPUT_BUBBLE_BOTTOM) + Math.round(maxBottomInset);
+        final int blurredHeight = inputBubbleHeightRound + dp(getInputBubbleBottomInsetDp()) + Math.round(maxBottomInset);
         if (currentBlurredHeight != blurredHeight || force) {
             currentBlurredHeight = blurredHeight;
 
@@ -197,7 +211,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     }
 
     private void checkViewsPositions() {
-        inputIslandBubbleContainer.setTranslationY(-maxBottomInset - dp(INPUT_BUBBLE_BOTTOM));
+        inputIslandBubbleContainer.setTranslationY(-maxBottomInset - dp(getInputBubbleBottomInsetDp()));
         inAppKeyboardBubbleContainer.setTranslationY(inAppKeyboardBubbleContainer.getMeasuredHeight() - imeBottomInset);
     }
 
@@ -246,7 +260,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     }
 
     public float getInputBubbleBottom() {
-        return getMeasuredHeight() - maxBottomInset - dp(INPUT_BUBBLE_BOTTOM);
+        return getMeasuredHeight() - maxBottomInset - dp(getInputBubbleBottomInsetDp());
     }
 
     @Override
@@ -280,15 +294,34 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
             getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
             inputBubbleHeightRound
         );
-        tmpRect.inset(0, -dp(7));
+        if (!classicBackground) {
+            tmpRect.inset(0, -dp(7));
+        }
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
         blurredBackgroundDrawable.setBounds(tmpRect);
-        if (drawInputBackground)
-            blurredBackgroundDrawable.draw(canvas);
-
-        if (needDrawInAppKeyboard) {
-            underKeyboardBackgroundDrawable.draw(canvas);
+        if (classicBackground) {
+            int panelColor = Theme.getColor(Theme.key_chat_messagePanelBackground, classicTheme);
+            int alpha = blurredBackgroundDrawable.getAlpha();
+            if (drawInputBackground && inputBubbleHeightRound > 0 && alpha > 0) {
+                classicPaint.setColor(panelColor);
+                classicPaint.setAlpha(alpha);
+                canvas.drawRect(0, tmpRect.top, getWidth(), getMeasuredHeight(), classicPaint);
+                classicPaint.setColor(Theme.getColor(Theme.key_divider, classicTheme));
+                classicPaint.setAlpha(Color.alpha(classicPaint.getColor()) * alpha / 255);
+                canvas.drawRect(0, tmpRect.top, getWidth(), tmpRect.top + 1, classicPaint);
+            }
+            if (needDrawInAppKeyboard) {
+                classicPaint.setColor(panelColor);
+                canvas.drawRect(0, getMeasuredHeight() - imeBottomInset, getMeasuredWidth(), getMeasuredHeight(), classicPaint);
+            }
+        } else {
+            if (drawInputBackground) {
+                blurredBackgroundDrawable.draw(canvas);
+            }
+            if (needDrawInAppKeyboard) {
+                underKeyboardBackgroundDrawable.draw(canvas);
+            }
         }
 
         super.dispatchDraw(canvas);
@@ -296,7 +329,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        final boolean needClip = child == inAppKeyboardBubbleContainer;
+        final boolean needClip = !classicBackground && child == inAppKeyboardBubbleContainer;
         if (needClip) {
             canvas.save();
             canvas.clipPath(underKeyboardBackgroundDrawable.getPath());

@@ -177,7 +177,7 @@ public class ExportProgressSheet extends BottomSheet implements NotificationCent
         subtitleView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteGrayText2));
         headerText.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 20));
 
-        boolean wavy = ExteraConfig.getNewLoadingStyle();
+        boolean wavy = ExteraConfig.materialLoadingStyle();
         progressView = new LineProgressView(context);
         progressView.setTrackThickness(AndroidUtilities.dp(4));
         progressView.setTrackStopIndicatorSize(AndroidUtilities.dp(4));

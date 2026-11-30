@@ -1245,7 +1245,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         currentStyle = style;
-        if (miniPlayer == null && style == STYLE_AUDIO_PLAYER && ExteraConfig.getNewPlayerStyle()) {
+        if (miniPlayer == null && style == STYLE_AUDIO_PLAYER && ExteraConfig.materialPlayerStyle()) {
             miniPlayer = new MiniPlayerUiHelper(this, resourcesProvider);
             miniPlayer.setOnColorsChanged(this::applyMiniPlayerAccent);
         }

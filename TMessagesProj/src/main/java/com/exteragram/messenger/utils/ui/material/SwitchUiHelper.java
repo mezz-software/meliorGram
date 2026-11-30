@@ -86,7 +86,7 @@ public final class SwitchUiHelper {
     }
 
     public static boolean isMaterial3SwitchStyle() {
-        return ExteraConfig.getNewSwitchStyle();
+        return ExteraConfig.materialSwitchStyle();
     }
 
     private static float scaled(float units) {

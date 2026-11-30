@@ -1001,7 +1001,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         if (progressViewStyle == ALERT_TYPE_LOADING) {
             containerView.addView(messageTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, title == null ? 19 : 0, 24, 20));
 
-            boolean wavy = ExteraConfig.getNewLoadingStyle();
+            boolean wavy = ExteraConfig.materialLoadingStyle();
             lineProgressView = new LineProgressView(getContext());
             lineProgressView.setTrackThickness(dp(4));
             lineProgressView.setTrackStopIndicatorSize(dp(4));

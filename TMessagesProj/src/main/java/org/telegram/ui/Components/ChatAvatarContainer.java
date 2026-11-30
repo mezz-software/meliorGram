@@ -1012,6 +1012,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
+        setTitle(value, scam, fake, verified, premium, badge, emojiStatus, animated, 0);
+    }
+
+    public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated, long userId) {
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
@@ -1111,6 +1115,16 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (!rightDrawableIsScamOrVerified && mutedIcon != null) {
             drawable2 = mutedIcon;
             rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
+        }
+        if (userId != 0) {
+            int color = getThemedColor(Theme.key_profile_verifiedBackground);
+            if (badge != null && drawable1 == emojiStatusDrawable2) {
+                drawable1 = com.exteragram.messenger.badges.MeliorBadges.before(userId, drawable1, color, false);
+            } else if (badge != null && drawable2 == emojiStatusDrawable2) {
+                drawable2 = com.exteragram.messenger.badges.MeliorBadges.before(userId, drawable2, color, false);
+            } else {
+                drawable2 = com.exteragram.messenger.badges.MeliorBadges.after(userId, drawable2, color);
+            }
         }
         titleTextView.setRightDrawable(drawable1);
         titleTextView.setRightDrawable2(drawable2);

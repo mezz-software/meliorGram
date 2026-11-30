@@ -1002,7 +1002,7 @@ public class FilterTabsView extends FrameLayout {
     }
 
     private TabIconsMode getTabIconsMode() {
-        return forcedTabIcons != null ? forcedTabIcons : ExteraConfig.getTabIcons();
+        return forcedTabIcons != null ? forcedTabIcons : (ExteraConfig.getMeliorLegacyInterface() || ExteraConfig.getMeliorFolderNamesOnly()) ? TabIconsMode.TITLES_ONLY : ExteraConfig.getTabIcons();
     }
 
     private final CubicBezierInterpolator interpolator = CubicBezierInterpolator.EASE_OUT_QUINT;
@@ -1694,11 +1694,15 @@ public class FilterTabsView extends FrameLayout {
             canvas.translate(listView.getTranslationX(), 0);
             canvas.scale(listView.getScaleX(), 1f, listView.getPivotX() + listView.getX(), listView.getPivotY());
 
-            final float add = additionalTabWidth / 2f;
-
-            final int y = height / 2 - dp(14);
-            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
-            selectorDrawable.setAlpha(31);
+            if (ExteraConfig.getMeliorLegacyInterface()) {
+                selectorDrawable.setBounds((int) indicatorX, height - dp(4), (int) (indicatorX + indicatorWidth), height);
+                selectorDrawable.setAlpha((int) (255 * listView.getAlpha()));
+            } else {
+                final float padding = dp(TAB_INTERNAL_PADDING) + additionalTabWidth / 2f;
+                final int y = height / 2 - dp(14);
+                selectorDrawable.setBounds((int) (indicatorX - padding), y, (int) (indicatorX + indicatorWidth + padding), y + dp(28));
+                selectorDrawable.setAlpha(31);
+            }
             selectorDrawable.draw(canvas);
             canvas.restore();
         }
@@ -1716,6 +1720,10 @@ public class FilterTabsView extends FrameLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (ExteraConfig.getMeliorLegacyInterface()) {
+            super.dispatchDraw(canvas);
+            return;
+        }
         canvas.save();
         canvas.clipPath(clipPath);
         super.dispatchDraw(canvas);
@@ -1725,6 +1733,8 @@ public class FilterTabsView extends FrameLayout {
     public void updateColors() {
         if (blurredBackgroundDrawable != null) {
             blurredBackgroundDrawable.updateColors();
+        } else if (ExteraConfig.getMeliorLegacyInterface()) {
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
         }
         invalidate();
     }

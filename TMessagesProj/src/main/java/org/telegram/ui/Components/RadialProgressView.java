@@ -155,7 +155,7 @@ public class RadialProgressView extends View implements Theme.Colorable {
     }
 
     public void setStyle(int style) {
-        if (!ExteraConfig.getNewLoadingStyle() && style != STYLE_LEGACY) {
+        if (!ExteraConfig.materialLoadingStyle() && style != STYLE_LEGACY) {
             style = STYLE_LEGACY;
         }
         if (currentStyle != style) {

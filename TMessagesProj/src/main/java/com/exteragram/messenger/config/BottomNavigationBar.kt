@@ -16,6 +16,8 @@
 
 package com.exteragram.messenger.config
 
+import com.exteragram.messenger.meliorLegacyInterface
+
 const val SHOW = 0
 const val HIDE = 1
 const val FLOATING = 2
@@ -24,6 +26,6 @@ private var mode = SHOW
 
 fun getMode(): Int = mode.coerceIn(SHOW, FLOATING).also { mode = it }
 fun setMode(value: Int) { mode = value; getMode() }
-fun hidden(): Boolean = getMode() == HIDE
-fun visible(): Boolean = getMode() != HIDE
-fun floating(): Boolean = getMode() == FLOATING
+fun hidden(): Boolean = !visible()
+fun visible(): Boolean = !meliorLegacyInterface && getMode() != HIDE
+fun floating(): Boolean = visible() && getMode() == FLOATING

@@ -71,7 +71,7 @@ public class CircularProgressDrawable extends Drawable implements Drawable.Callb
     }
 
     public void setStyle(int style, Context context) {
-        if (!ExteraConfig.getNewLoadingStyle() && style != STYLE_LEGACY) {
+        if (!ExteraConfig.materialLoadingStyle() && style != STYLE_LEGACY) {
             style = STYLE_LEGACY;
         }
         if (currentStyle != style ||

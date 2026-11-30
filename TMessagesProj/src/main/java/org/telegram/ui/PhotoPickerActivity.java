@@ -1051,7 +1051,7 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
             writeButton = new ImageView(context);
             writeButtonDrawable = UIUtil.createFabBackground(56, getThemedColor(Theme.key_chat_editMediaButton), getThemedColor(Theme.key_dialogFloatingButtonPressed));
             writeButton.setBackgroundDrawable(writeButtonDrawable);
-            writeButton.setImageResource(R.drawable.attach_send);
+            writeButton.setImageResource(R.drawable.melior_send);
             writeButton.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             ThemeBind.colorFilter(writeButton, Theme.key_dialogFloatingIcon, PorterDuff.Mode.MULTIPLY);
             writeButton.setScaleType(ImageView.ScaleType.CENTER);

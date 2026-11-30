@@ -30,6 +30,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.feed.FeedController;
 import com.exteragram.messenger.utils.ui.UIUtil;
 
@@ -55,28 +56,32 @@ public class DrawerMenuItemView extends FrameLayout {
     private final ImageView iconView;
     private final TextView textView;
     private final DrawerUnreadBadge unreadBadge;
+    private final boolean classic;
     private int layoutButtonId = Integer.MIN_VALUE;
 
     public DrawerMenuItemView(Context context) {
         super(context);
+        classic = ExteraConfig.getMeliorLegacyInterface();
         setWillNotDraw(false);
         setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, dp(ITEM_HEIGHT_DP)));
         setBackground(createSelectorDrawable());
-        UIUtil.applyScaleStateListAnimator(this, 16, false, false, 2, 0.04f, 1.5f);
+        if (!classic) {
+            UIUtil.applyScaleStateListAnimator(this, 16, false, false, 2, 0.04f, 1.5f);
+        }
 
         iconView = new ImageView(context);
         iconView.setScaleType(ImageView.ScaleType.CENTER);
         iconView.setColorFilter(createIconColorFilter());
-        addView(iconView, LayoutHelper.createFrame(ICON_SIZE_DP, ICON_SIZE_DP, Gravity.CENTER_VERTICAL | Gravity.LEFT, ICON_START_MARGIN_DP, 0, 0, 0));
+        addView(iconView, LayoutHelper.createFrame(ICON_SIZE_DP, ICON_SIZE_DP, Gravity.CENTER_VERTICAL | Gravity.LEFT, classic ? 19 : ICON_START_MARGIN_DP, 0, 0, 0));
 
         textView = new TextView(context);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, TEXT_SIZE_DP);
         textView.setTypeface(AndroidUtilities.bold());
-        textView.setTextColor(Theme.getColor(COLOR_KEY_TEXT));
+        textView.setTextColor(getItemTextColor());
         textView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         textView.setSingleLine(true);
         textView.setEllipsize(TextUtils.TruncateAt.END);
-        addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL | Gravity.LEFT, TEXT_START_MARGIN_DP, 0, TEXT_END_MARGIN_DP, 0));
+        addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL | Gravity.LEFT, classic ? 72 : TEXT_START_MARGIN_DP, 0, TEXT_END_MARGIN_DP, 0));
 
         unreadBadge = new DrawerUnreadBadge();
     }
@@ -106,7 +111,7 @@ public class DrawerMenuItemView extends FrameLayout {
     public void updateColors() {
         setBackground(createSelectorDrawable());
         iconView.setColorFilter(createIconColorFilter());
-        textView.setTextColor(Theme.getColor(COLOR_KEY_TEXT));
+        textView.setTextColor(getItemTextColor());
         invalidate();
     }
 
@@ -116,7 +121,10 @@ public class DrawerMenuItemView extends FrameLayout {
         unreadBadge.draw(this, canvas);
     }
 
-    private static Drawable createSelectorDrawable() {
+    private Drawable createSelectorDrawable() {
+        if (classic) {
+            return Theme.getSelectorDrawable(false);
+        }
         return Theme.createRadSelectorDrawable(
                 Theme.getColor(COLOR_KEY_SELECTOR),
                 SELECTOR_RADIUS_DP,
@@ -124,7 +132,11 @@ public class DrawerMenuItemView extends FrameLayout {
         );
     }
 
-    private static PorterDuffColorFilter createIconColorFilter() {
-        return new PorterDuffColorFilter(Theme.getColor(COLOR_KEY_ICON), PorterDuff.Mode.SRC_IN);
+    private int getItemTextColor() {
+        return Theme.getColor(classic ? Theme.key_chats_menuItemText : COLOR_KEY_TEXT);
+    }
+
+    private PorterDuffColorFilter createIconColorFilter() {
+        return new PorterDuffColorFilter(Theme.getColor(classic ? Theme.key_chats_menuItemIcon : COLOR_KEY_ICON), PorterDuff.Mode.SRC_IN);
     }
 }

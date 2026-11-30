@@ -143,6 +143,7 @@ import com.exteragram.messenger.api.ApiController;
 import com.exteragram.messenger.api.db.ExteraDatabase;
 import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.badges.BadgesController;
+import com.exteragram.messenger.badges.MeliorBadges;
 import com.exteragram.messenger.export.ui.ExportActivity;
 import com.exteragram.messenger.export.ui.ExportUiHelper;
 import com.exteragram.messenger.components.supporter.SupporterBadgeEditSheet;
@@ -716,6 +717,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int settingsSectionRow2;
     private int exteraRow;
     private int meliorRow;
+    private int meliorSavedRow;
+    private int meliorAccountsRow;
+    private int movedExteraBadgeRow;
+    private Drawable meliorProfileBadge;
     private int notificationRow;
     private int languageRow;
     private int privacyRow;
@@ -2447,7 +2452,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         final long selfId = getUserConfig().getClientUserId();
-        if ((userId == selfId || dialogId == selfId) && !myProfile) {
+        if ((userId == selfId || dialogId == selfId) && !myProfile
+                && !arguments.getBoolean("melior_classic_settings", false)) {
             myProfile = true;
             // AndroidUtilities.printStackTrace("myProfile flag debug");
         }
@@ -4824,7 +4830,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == exteraRow) {
                 presentFragment(new MainPreferencesActivity());
             } else if (position == meliorRow) {
-                presentFragment(new MeliorSettingsActivity());
+                presentFragment(new MeliorSettingsActivity(true));
+            } else if (position == movedExteraBadgeRow) {
+                TLRPC.User user = getMessagesController().getUser(userId);
+                if (user != null) BadgesController.INSTANCE.openProfileBadge(this, user, getResourceProvider(), null);
+            } else if (position == meliorAccountsRow) {
+                SettingsActivity.openMeliorAccountPicker(this);
+            } else if (position == meliorSavedRow) {
+                Bundle args = new Bundle();
+                args.putLong("user_id", getUserConfig().getClientUserId());
+                presentFragment(new ChatActivity(args));
             } else if (position == notificationRow) {
                 presentFragment(new NotificationsSettingsActivity());
             } else if (position == privacyRow) {
@@ -4872,10 +4887,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == languageRow) {
                 presentFragment(new LanguageSelectActivity());
             } else if (position == setUsernameRow) {
+                if (view instanceof TextDetailCell && ((TextDetailCell) view).revealProtectedValue()) return;
                 presentFragment(new ChangeUsernameActivity());
             } else if (position == bioRow) {
                 presentFragment(new UserInfoActivity());
             } else if (position == numberRow) {
+                if (view instanceof TextDetailCell && ((TextDetailCell) view).revealProtectedValue()) return;
                 presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
             } else if (position == setAvatarRow) {
                 onWriteButtonClick();
@@ -7908,11 +7925,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         presentFragment(fragment);
     }
 
+    private boolean showMeliorIdRow() {
+        return ExteraConfig.getShowIdAndDc() != 0
+                || ExteraConfig.getMeliorSpoilerId() && meliorProtectsThisProfile();
+    }
+
+    private boolean meliorProtectsThisProfile() {
+        return ExteraConfig.getMeliorSpoilersInOtherProfiles()
+                || userId != 0 && userId == getUserConfig().getClientUserId();
+    }
+
     private boolean processOnClickOrPress(final int position, final View view, final float x, final float y) {
         return processOnClickOrPress(position, view, x, y, false);
     }
 
     private boolean processOnClickOrPress(final int position, final View view, final float x, final float y, boolean longPress) {
+        if ((position == idDcRow || position == phoneRow || position == numberRow || position == usernameRow || position == setUsernameRow)
+                && view instanceof TextDetailCell && ((TextDetailCell) view).revealProtectedValue()) {
+            return true;
+        }
         if (position == usernameRow || position == setUsernameRow) {
             final String username;
             final TLRPC.TL_username usernameObj;
@@ -8053,8 +8084,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (editRow(view, position)) return true;
 
             final TLRPC.User user = getMessagesController().getUser(userId);
-            if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null ||
-                    (ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+            if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null) {
                 return false;
             }
 
@@ -10319,6 +10349,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         invalidateIsInLandscapeMode();
         if (listAdapter != null) {
+            if (meliorRow >= 0 && ((meliorSavedRow >= 0) != ExteraConfig.getMeliorSettingsSavedMessages()
+                    || (meliorAccountsRow >= 0) != (ExteraConfig.getMeliorQuickAccounts()
+                        && UserConfig.getActivatedAccountsCount() > 1))) {
+                updateRowsIds();
+            }
             // saveScrollPosition();
             firstLayout = true;
             listAdapter.notifyDataSetChanged();
@@ -11369,6 +11404,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         settingsSectionRow2 = -1;
         exteraRow = -1;
         meliorRow = -1;
+        meliorSavedRow = -1;
+        meliorAccountsRow = -1;
+        movedExteraBadgeRow = -1;
         notificationRow = -1;
         languageRow = -1;
         premiumRow = -1;
@@ -11527,7 +11565,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberSectionRow = rowCount++;
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
-                if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
+                if (showMeliorIdRow()) idDcRow = rowCount++;
                 bioRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
@@ -11547,6 +11585,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 settingsSectionRow2 = rowCount++;
                 exteraRow = rowCount++;
                 meliorRow = rowCount++;
+                if (ExteraConfig.getMeliorSettingsSavedMessages()) meliorSavedRow = rowCount++;
+                if (ExteraConfig.getMeliorQuickAccounts() && UserConfig.getActivatedAccountsCount() > 1) meliorAccountsRow = rowCount++;
                 chatRow = rowCount++;
                 privacyRow = rowCount++;
                 notificationRow = rowCount++;
@@ -11614,7 +11654,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 infoStartRow = rowCount;
-                if ((!isBot && (hasPhone || !hasInfo)) && (user.id != UserConfig.getInstance(currentAccount).getClientUserId() || !ExteraConfig.getHidePhoneNumber())) {
+                if (user != null && MeliorBadges.getRole(user.id) != null
+                        && BadgesController.INSTANCE.getBadge(user) != null) movedExteraBadgeRow = rowCount++;
+                if (!isBot && (hasPhone || !hasInfo)) {
                     phoneRow = rowCount++;
                 }
                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
@@ -11623,7 +11665,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
-                if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
+                if (showMeliorIdRow()) idDcRow = rowCount++;
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -11759,7 +11801,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 sharedMediaRow = rowCount++;
             }
         } else if (chatId != 0) {
-            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || ExteraConfig.getShowIdAndDc() != 0) {
+            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || showMeliorIdRow()) {
                 if (emptyRow < 0 && emptyRow2 < 0) {
                     if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
                         emptyRow2 = rowCount++;
@@ -11782,7 +11824,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (ChatObject.isPublic(currentChat)) {
                     usernameRow = rowCount++;
                 }
-                if (ExteraConfig.getShowIdAndDc() != 0) {
+                if (showMeliorIdRow()) {
                     idDcRow = rowCount++;
                 }
             }
@@ -12124,8 +12166,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (botVerificationDrawable != null) {
             botVerificationDrawable.setColor(ColorUtils.blendARGB(ColorUtils.blendARGB(fromColor, 0x99ffffff, progress), getThemedColor(Theme.key_player_actionBarTitle), mediaHeaderAnimationProgress));
         }
-        if (badgeDrawable != null) {
-            badgeDrawable.setColor(ColorUtils.blendARGB(ColorUtils.blendARGB(fromColor, 0x99ffffff, progress), getThemedColor(Theme.key_player_actionBarTitle), mediaHeaderAnimationProgress));
+        int profileBadgeColor = ColorUtils.blendARGB(ColorUtils.blendARGB(fromColor, 0x99ffffff, progress), getThemedColor(Theme.key_player_actionBarTitle), mediaHeaderAnimationProgress);
+        if (badgeDrawable != null) badgeDrawable.setColor(profileBadgeColor);
+        if (meliorProfileBadge != null) meliorProfileBadge.setTint(profileBadgeColor);
+        if (nameTextView != null) {
+            MeliorBadges.tintMark(nameTextView.getRightDrawable(), profileBadgeColor);
+            MeliorBadges.tintMark(nameTextView.getRightDrawable2(), profileBadgeColor);
         }
         animatedStatusView.setColor(color);
         lastEmojiStatusProgress = progress;
@@ -12346,7 +12392,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarImage.setAnimateFromImageReceiver(fromAvatarImage.getImageReceiver());
             }
             {
-                if (!nameTextView.getText().equals(newString)) {
+                if (!TextUtils.equals(nameTextView.getText(), newString)) {
                     nameTextView.setText(newString);
                 }
                 if (simpleActionBar != null) {
@@ -12421,6 +12467,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
 
+                Integer exteraTint = badgeDrawable == null ? null : badgeDrawable.getColor();
+                meliorProfileBadge = MeliorBadges.drawable(user.id, exteraTint == null
+                        ? getThemedColor(Theme.key_profile_verifiedBackground) : exteraTint);
+                boolean showMeliorFirst = false;
+                boolean showMeliorSecond = false;
+                nameTextView.setRightDrawableOnClick(null);
+                nameTextView.setRightDrawable2OnClick(null);
+                if (meliorProfileBadge != null) {
+                    // Replace exteraGram in the same slot when both badges are present.
+                    if ((badgeDrawable != null && rightDrawable1 == badgeDrawable) || rightDrawable1 == null) {
+                        rightDrawable1 = meliorProfileBadge;
+                        showMeliorFirst = true;
+                    } else if (rightDrawable2 == null || rightDrawable2 == badgeDrawable) {
+                        rightDrawable2 = meliorProfileBadge;
+                        showMeliorSecond = true;
+                    }
+                }
                 nameTextView.setRightDrawable(rightDrawable1);
                 nameTextView.setRightDrawable2(rightDrawable2);
 
@@ -12499,6 +12562,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                         showDialog(premiumPreviewBottomSheet);
                     });
+                }
+                MeliorBadges.Role role = MeliorBadges.getRole(user.id);
+                if (role != null && (showMeliorFirst || showMeliorSecond)) {
+                    View.OnClickListener explain = v -> {
+                        if (role == null || getParentActivity() == null) return;
+                        showDialog(new AlertDialog.Builder(getParentActivity())
+                            .setTitle(getString(role.getLabelRes()))
+                            .setMessage(getString(R.string.MeliorBadgeDetail))
+                            .setPositiveButton(getString(R.string.Close), null).create());
+                    };
+                    if (showMeliorFirst) {
+                        nameTextViewRightDrawableContentDescription = getString(role.getLabelRes());
+                        nameTextView.setRightDrawableOnClick(explain);
+                    } else {
+                        nameTextViewRightDrawable2ContentDescription = getString(role.getLabelRes());
+                        nameTextView.setRightDrawable2OnClick(explain);
+                    }
                 }
                 if (badge != null && (rightDrawable1 == badgeDrawable || rightDrawable2 == badgeDrawable)) {
                     final SimpleTextView badgeTextView = nameTextView;
@@ -14460,7 +14540,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
-                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                        } else if (user != null && !TextUtils.isEmpty(user.phone)) {
                             text = PhoneFormat.getInstance().format("+" + user.phone);
                             phoneNumber = user.phone;
                         } else {
@@ -14468,7 +14548,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             phoneNumber = null;
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
-                        detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
+                        detailCell.setSpoilerValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider, phoneNumber != null && ExteraConfig.getMeliorSpoilerPhone() && meliorProtectsThisProfile());
                     } else if (position == idDcRow) {
                         long id = 0;
                         String dc = "";
@@ -14489,7 +14569,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             }
                             dc = ChatUtils.getInstance().getDC(chat);
                         }
-                        detailCell.setTextAndValue(id + "", dc == null ? "ID" : dc, needsDivider);
+                        detailCell.setSpoilerValue(id + "", dc == null ? "ID" : dc, needsDivider, ExteraConfig.getMeliorSpoilerId() && meliorProtectsThisProfile());
                         containsRegistrationDate = (userId != getUserConfig().getClientUserId() || myProfile) && !isBot && !UserObject.isService(userId);
                     } else if (position == noteRow) {
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
@@ -14567,7 +14647,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             value = "";
                             usernames = new ArrayList<>();
                         }
-                        detailCell.setTextAndValue(text, alsoUsernamesString(username, usernames, value), needsDivider);
+                        final CharSequence usernamesText = alsoUsernamesString(username, usernames, value);
+                        final boolean protectUsername = !TextUtils.isEmpty(username)
+                                && ExteraConfig.getMeliorSpoilerUsername() && meliorProtectsThisProfile();
+                        detailCell.setSpoilerValue(text, value, usernamesText, needsDivider, protectUsername);
                     } else if (position == locationRow) {
                         if (chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation) {
                             TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
@@ -14576,14 +14659,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (position == numberRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                         String value;
-                        if (ExteraConfig.getHidePhoneNumber()) {
-                            value = LocaleController.getString(R.string.MobileHidden);
-                        } else if (user != null && user.phone != null && user.phone.length() != 0) {
+                        if (user != null && user.phone != null && user.phone.length() != 0) {
                             value = PhoneFormat.getInstance().format("+" + user.phone);
                         } else {
                             value = LocaleController.getString(R.string.NumberUnknown);
                         }
-                        detailCell.setTextAndValue(value, LocaleController.getString(R.string.TapToChangePhone), needsDivider);
+                        detailCell.setSpoilerValue(value, LocaleController.getString(R.string.TapToChangePhone), needsDivider,
+                                ExteraConfig.getMeliorSpoilerPhone() && user != null && !TextUtils.isEmpty(user.phone));
                         detailCell.setContentDescriptionValueFirst(false);
                     } else if (position == setUsernameRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
@@ -14615,7 +14697,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 text = LocaleController.getString(R.string.UsernameEmpty);
                             }
                         }
-                        detailCell.setTextAndValue(text, value, needsDivider);
+                        detailCell.setSpoilerValue(text, getString(R.string.Username), value, needsDivider,
+                                ExteraConfig.getMeliorSpoilerUsername() && !TextUtils.isEmpty(username));
                         detailCell.setContentDescriptionValueFirst(true);
                     }
                     if (containsGift) {
@@ -14846,6 +14929,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         textCell.setTextAndIcon(LocaleController.getString(R.string.Preferences), R.drawable.extera_outline, true);
                     } else if (position == meliorRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.MeliorSettings), R.drawable.melior_badge_supporter, true);
+                    } else if (position == movedExteraBadgeRow) {
+                        textCell.setTextAndIcon(getString(R.string.MeliorExteraBadge), R.drawable.extera_outline, position != infoEndRow);
+                    } else if (position == meliorAccountsRow) {
+                        textCell.setTextAndIcon(LocaleController.getString(R.string.MeliorSwitchAccount), R.drawable.settings_account, true);
+                    } else if (position == meliorSavedRow) {
+                        textCell.setTextAndIcon(LocaleController.getString(R.string.SavedMessages), R.drawable.msg_saved, true);
                     } else if (position == notificationRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.NotificationsAndSounds), R.drawable.msg2_notifications, true);
                     } else if (position == privacyRow) {
@@ -15302,7 +15391,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         position == languageRow || position == setUsernameRow || position == idDcRow || position == bioRow ||
                         position == versionRow || position == dataRow || position == chatRow ||
                         position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
-                        position == policyRow || position == sendLogsRow || position == sendLastLogsRow || position == exteraRow || position == meliorRow ||
+                        position == policyRow || position == sendLogsRow || position == sendLastLogsRow || position == exteraRow || position == meliorRow || position == meliorSavedRow || position == meliorAccountsRow || position == movedExteraBadgeRow ||
                         position == clearLogsRow || position == updateRemoteConfigRow || position == switchBackendRow || position == setAvatarRow ||
                         position == addToGroupButtonRow || position == premiumRow || position == premiumGiftingRow ||
                         position == businessRow || position == liteModeRow || position == birthdayRow || position == channelRow ||
@@ -15345,7 +15434,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
                     position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == blockedUsersRow ||
                     position == addMemberRow || position == joinRow || position == unblockRow ||
-                    position == sendMessageRow || position == notificationRow || position == exteraRow || position == meliorRow || position == privacyRow ||
+                    position == sendMessageRow || position == notificationRow || position == exteraRow || position == meliorRow || position == meliorSavedRow || position == meliorAccountsRow || position == movedExteraBadgeRow || position == privacyRow ||
                     position == languageRow || position == dataRow || position == chatRow ||
                     position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
                     position == policyRow || position == sendLogsRow || position == sendLastLogsRow ||
@@ -16721,6 +16810,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, settingsSectionRow2, sparseIntArray);
             put(++pointer, exteraRow, sparseIntArray);
             put(++pointer, meliorRow, sparseIntArray);
+            put(++pointer, meliorSavedRow, sparseIntArray);
+            put(++pointer, meliorAccountsRow, sparseIntArray);
+            put(++pointer, movedExteraBadgeRow, sparseIntArray);
             put(++pointer, notificationRow, sparseIntArray);
             put(++pointer, languageRow, sparseIntArray);
             put(++pointer, premiumRow, sparseIntArray);

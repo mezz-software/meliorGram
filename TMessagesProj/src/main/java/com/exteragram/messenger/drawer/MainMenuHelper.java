@@ -199,9 +199,9 @@ public class MainMenuHelper {
                             null
                     );
             case SETTINGS -> new MenuItemInfo(
-                    R.drawable.msg_settings,
+                    ExteraConfig.getMeliorLegacyInterface() ? R.drawable.msg_settings_old : R.drawable.msg_settings,
                     getString(R.string.Settings),
-                    () -> fragment.presentFragment(new SettingsActivity()),
+                    () -> fragment.presentFragment(createSettingsFragment(currentAccount)),
                     null
             );
             case PLUGINS -> PluginsController.isPluginEngineSupported()
@@ -248,6 +248,16 @@ public class MainMenuHelper {
 
     public static void addConfiguredItemOptions(ItemOptions options, MenuContext menuContext) {
         addConfiguredItemOptions(options, menuContext, id -> false);
+    }
+
+    public static BaseFragment createSettingsFragment(int account) {
+        if (!ExteraConfig.getMeliorLegacyInterface()) {
+            return new SettingsActivity();
+        }
+        Bundle arguments = new Bundle();
+        arguments.putLong("user_id", UserConfig.getInstance(account).getClientUserId());
+        arguments.putBoolean("melior_classic_settings", true);
+        return new ProfileActivity(arguments);
     }
 
     public static void addConfiguredItemOptions(ItemOptions options, MenuContext menuContext, IntPredicate skipItemPredicate) {

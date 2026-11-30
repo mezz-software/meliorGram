@@ -7809,10 +7809,10 @@ public class AlertsCreator {
             TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
             if (u != null) {
                 AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
-                cell.setAccount(a, false);
+                cell.setAccount(a, true);
                 cell.setPadding(dp(14), 0, dp(14), 0);
                 cell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
-                linearLayout.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 50));
+                linearLayout.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56));
                 cell.setOnClickListener(v -> {
                     if (alertDialog[0] != null) {
                         alertDialog[0].setOnDismissListener(null);
@@ -7825,7 +7825,9 @@ public class AlertsCreator {
         }
 
         builder.setTitle(LocaleController.getString(R.string.SelectAccount));
-        builder.setView(linearLayout);
+        android.widget.ScrollView scrollView = new android.widget.ScrollView(parentActivity);
+        scrollView.addView(linearLayout);
+        builder.setView(scrollView);
         builder.setPositiveButton(LocaleController.getString(R.string.Cancel), null);
         return alertDialog[0] = builder.create();
     }

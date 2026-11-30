@@ -218,7 +218,7 @@ public class AltSeekbar extends FrameLayout {
     }
 
     private void initSlider() {
-        if (ExteraConfig.getNewSliderStyle()) {
+        if (ExteraConfig.materialSliderStyle()) {
             slider = MaterialSliderUiHelper.create(getContext());
             MaterialSliderUiHelper.applyContinuousStyle(slider);
             slider.addOnChangeListener((slider, value, fromUser) -> {

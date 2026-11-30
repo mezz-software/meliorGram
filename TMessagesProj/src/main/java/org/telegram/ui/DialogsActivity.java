@@ -3057,9 +3057,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return arguments != null && arguments.getBoolean(ARG_DRAWER_ACCOUNT_PREVIEW, false);
     }
 
+    private boolean hideIdleSearchField() {
+        return ExteraConfig.getHideDialogsSearchBar()
+                || ExteraConfig.getMeliorLegacyInterface() && shouldUseDrawerActionBarLayout();
+    }
+
     private int getSearchFieldHeight() {
         if (!isSupportSearch()) return 0;
-        if (ExteraConfig.getHideDialogsSearchBar()) {
+        if (hideIdleSearchField()) {
             return (int) (dp(SEARCH_FIELD_HEIGHT) * animatorSearchVisible.getFloatValue());
         }
         return dp(SEARCH_FIELD_HEIGHT);
@@ -5288,7 +5293,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             });
 
-            writeButton = new ChatActivityEnterView.SendButton(context, R.drawable.send_extera_24, resourceProvider) {
+            writeButton = new ChatActivityEnterView.SendButton(context, R.drawable.melior_send, resourceProvider) {
                 @Override
                 public boolean isOpen() {
                     return true;
@@ -5345,12 +5350,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         if (filterTabsView != null) {
-            BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
-            filterTabsViewBackground.setRadius(dp(18));
-            filterTabsViewBackground.setPadding(dp(6.666f));
-            filterTabsView.setPadding(0, dp(7), 0, dp(7));
-            filterTabsView.setBlurredBackground(filterTabsViewBackground);
-            contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 7 + 7, Gravity.TOP, 4, 0, 4, 0));
+            if (ExteraConfig.getMeliorLegacyInterface()) {
+                filterTabsView.updateColors();
+                contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.TOP));
+            } else {
+                BlurredBackgroundDrawable background = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
+                background.setRadius(dp(18));
+                background.setPadding(dp(6.666f));
+                filterTabsView.setPadding(0, dp(7), 0, dp(7));
+                filterTabsView.setBlurredBackground(background);
+                contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 7 + 7, Gravity.TOP, 4, 0, 4, 0));
+            }
         }
 
         if (fragmentSearchField != null) {
@@ -10809,7 +10819,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             hideFloatingButton(selectedDialogs.isEmpty());
         }
         isNextButton = shouldShowNextButton(this, selectedDialogs, commentView != null ? commentView.getFieldText() : "", false);
-        writeButton.setResourceId(isNextButton ? R.drawable.msg_arrow_forward : R.drawable.send_extera_24);
+        writeButton.setResourceId(isNextButton ? R.drawable.msg_arrow_forward : R.drawable.melior_send);
     }
 
     public boolean shouldShowNextButton(DialogsActivity dialogsFragment, ArrayList<Long> dids, CharSequence message, boolean param) {
@@ -14115,7 +14125,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             checkUi_filterTabsVisible();
             checkUi_searchFiltersVisibility();
             checkUi_searchFieldStyle();
-            if (ExteraConfig.getHideDialogsSearchBar() && fragmentView != null) {
+            if (hideIdleSearchField() && fragmentView != null) {
                 fragmentView.requestLayout();
             }
             checkUi_communityAvatarImageVisibility();
@@ -14321,7 +14331,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float factor2 = Math.max(searchFieldVisible, alphaByScrollOffset * (1f - getRightSlidingProgress()));
 
         float alpha = factor0 * factor1 * factor2;
-        if (ExteraConfig.getHideDialogsSearchBar() && !searching) {
+        if (hideIdleSearchField() && !searching) {
             alpha = factor0 * factor1 * searchFieldVisible;
         }
 
@@ -14606,6 +14616,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (menuDrawable == null) {
                 menuDrawable = new MenuDrawable();
                 menuDrawable.setRotateToBack(false);
+                if (ExteraConfig.getMeliorLegacyInterface()) {
+                    menuDrawable.setRoundCap();
+                }
             }
             actionBar.setBackButtonDrawable(menuDrawable);
             actionBar.setBackButtonContentDescription(getString(R.string.AccDescrOpenMenu));

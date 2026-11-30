@@ -78,7 +78,7 @@ public class SliderPreviewCell extends FrameLayout implements CustomPreferenceCe
         }
 
         messagesCell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        addView(messagesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, ExteraConfig.getNewSliderStyle() ? 120 : 112, 0, 0));
+        addView(messagesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, ExteraConfig.materialSliderStyle() ? 120 : 112, 0, 0));
         setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
         seekBar.setProgress(currentValue);
     }

@@ -115,7 +115,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
         pinnedHeader = createPinnedHeader(context, simpleGlass.factory)
 
         listView = UniversalRecyclerView(this, ::fillItems, ::onClick, ::onLongClick).apply {
-            setSections()
+            configureSections(this)
             if (needHideTitle()) actionBar.setAdaptiveBackground(this, true)
             adapter.setApplyBackground(false)
             setClipToPadding(false)
@@ -245,7 +245,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
         BulletinFactory.of(this).createSimpleBulletin(
             R.raw.info,
             getString(R.string.RestartRequired),
-            getString(R.string.BotUnblock)
+            getString(R.string.MeliorRestartNow)
         ) {
             val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             val mainIntent = Intent.makeRestartActivityTask(intent?.component)
@@ -267,6 +267,8 @@ abstract class BasePreferencesActivity : BaseFragment() {
         }
         listView.adapter?.update(true)
     }
+
+    protected open fun configureSections(list: UniversalRecyclerView) = list.setSections()
 
     protected open fun needHideTitle(): Boolean = false
 

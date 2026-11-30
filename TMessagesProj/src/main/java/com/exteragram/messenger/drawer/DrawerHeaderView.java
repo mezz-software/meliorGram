@@ -17,6 +17,7 @@ package com.exteragram.messenger.drawer;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
@@ -54,6 +55,7 @@ import org.telegram.ui.Components.Premium.PremiumGradient;
 import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
+import org.telegram.ui.Components.spoilers.MeliorValueTextView;
 import org.telegram.ui.DialogsActivity;
 
 public class DrawerHeaderView extends FrameLayout {
@@ -81,8 +83,9 @@ public class DrawerHeaderView extends FrameLayout {
     private static final int COLOR_KEY_STATUS = Theme.key_profile_verifiedBackground;
 
     private final BackupImageView avatarView;
+    private final FrameLayout infoArea;
     private final SimpleTextView nameView;
-    private final SimpleTextView subtitleView;
+    private final MeliorValueTextView subtitleView;
     private final ImageView chevronView;
     private final RLottieImageView themeToggleView;
     private final FrameLayout themeToggleBg;
@@ -96,6 +99,7 @@ public class DrawerHeaderView extends FrameLayout {
     private final AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable exteraBadgeDrawable;
 
     private boolean chevronExpanded;
+    private boolean classicAppearance;
     private int lastProxyState = -1;
     private int lastProxyColor = -1;
     private Runnable onChevronClick;
@@ -177,7 +181,7 @@ public class DrawerHeaderView extends FrameLayout {
         proxyTextView.setVisibility(GONE);
         proxyLayout.addView(proxyTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
 
-        var infoArea = new FrameLayout(context);
+        infoArea = new FrameLayout(context);
         addView(infoArea, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, INFO_AREA_HEIGHT_DP, Gravity.LEFT | Gravity.TOP, 0, INFO_AREA_TOP_MARGIN_DP, 0, 0));
         infoArea.setOnClickListener(v -> {
             if (onChevronClick != null) {
@@ -211,10 +215,12 @@ public class DrawerHeaderView extends FrameLayout {
             }
         });
 
-        subtitleView = new SimpleTextView(context);
+        subtitleView = new MeliorValueTextView(context, null);
         subtitleView.setTextSize(SUBTITLE_TEXT_SIZE_DP);
         subtitleView.setTextColor(Theme.getColor(COLOR_KEY_SUBTITLE));
-        subtitleView.setMaxLines(1);
+        subtitleView.setSingleLine(true);
+        subtitleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        subtitleView.setOnClickListener(v -> subtitleView.revealIfHidden());
         subtitleView.setClickable(false);
         infoArea.addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, HEADER_PADDING_DP, SUBTITLE_TOP_MARGIN_DP, INFO_CONTENT_END_MARGIN_DP, 0));
 
@@ -223,6 +229,30 @@ public class DrawerHeaderView extends FrameLayout {
         chevronView.setScaleType(ImageView.ScaleType.CENTER);
         chevronView.setColorFilter(createColorFilter(COLOR_KEY_SUBTITLE));
         infoArea.addView(chevronView, LayoutHelper.createFrame(CHEVRON_SIZE_DP, CHEVRON_SIZE_DP, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, CHEVRON_END_MARGIN_DP, 0));
+    }
+
+    public void setClassicAppearance(boolean classic) {
+        if (classicAppearance == classic) {
+            return;
+        }
+        classicAppearance = classic;
+        if (classic) {
+            avatarView.setLayoutParams(LayoutHelper.createFrame(64, 64, Gravity.LEFT | Gravity.BOTTOM, 16, 0, 0, 67));
+            themeToggleBg.setLayoutParams(LayoutHelper.createFrame(48, 48, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 6, 90));
+            infoArea.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 59, Gravity.LEFT | Gravity.BOTTOM));
+            nameView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 24, Gravity.LEFT | Gravity.BOTTOM, 16, 0, 52, 25));
+            subtitleView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 16, 0, 52, 9));
+            chevronView.setLayoutParams(LayoutHelper.createFrame(59, 59, Gravity.RIGHT | Gravity.BOTTOM));
+        } else {
+            avatarView.setLayoutParams(LayoutHelper.createFrame(AVATAR_SIZE_DP, AVATAR_SIZE_DP, Gravity.LEFT | Gravity.TOP, HEADER_PADDING_DP, HEADER_PADDING_DP, 0, 0));
+            themeToggleBg.setLayoutParams(LayoutHelper.createFrame(THEME_TOGGLE_SIZE_DP, THEME_TOGGLE_SIZE_DP, Gravity.RIGHT | Gravity.TOP, 0, HEADER_PADDING_DP, HEADER_PADDING_DP, 0));
+            infoArea.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, INFO_AREA_HEIGHT_DP, Gravity.LEFT | Gravity.TOP, 0, INFO_AREA_TOP_MARGIN_DP, 0, 0));
+            nameView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, NAME_HEIGHT_DP, Gravity.LEFT | Gravity.TOP, HEADER_PADDING_DP, 0, INFO_CONTENT_END_MARGIN_DP, 0));
+            subtitleView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, HEADER_PADDING_DP, SUBTITLE_TOP_MARGIN_DP, INFO_CONTENT_END_MARGIN_DP, 0));
+            chevronView.setLayoutParams(LayoutHelper.createFrame(CHEVRON_SIZE_DP, CHEVRON_SIZE_DP, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, CHEVRON_END_MARGIN_DP, 0));
+        }
+        nameView.setTextSize(classic ? 16 : NAME_TEXT_SIZE_DP);
+        subtitleView.setTextSize(classic ? 13 : SUBTITLE_TEXT_SIZE_DP);
     }
 
     public void setOnChevronClick(Runnable r) {
@@ -273,7 +303,7 @@ public class DrawerHeaderView extends FrameLayout {
         }
 
         avatarDrawable.setInfo(currentAccount, user);
-        avatarView.setRoundRadius(ExteraConfig.getAvatarCorners(AVATAR_SIZE_DP));
+        avatarView.setRoundRadius(classicAppearance ? dp(32) : ExteraConfig.getAvatarCorners(AVATAR_SIZE_DP));
         avatarView.getImageReceiver().setCurrentAccount(currentAccount);
         avatarView.setForUserOrChat(user, avatarDrawable);
 
@@ -282,17 +312,20 @@ public class DrawerHeaderView extends FrameLayout {
         exteraBadgeDrawable.setCurrentAccount(currentAccount);
 
         var publicUsername = DialogObject.getPublicUsername(user);
-        if (publicUsername != null && !publicUsername.isEmpty()) {
-            subtitleView.setText("@" + publicUsername);
+        final boolean protect;
+        final CharSequence subtitle;
+        if (!classicAppearance && publicUsername != null && !publicUsername.isEmpty()) {
+            subtitle = "@" + publicUsername;
+            protect = ExteraConfig.getMeliorSpoilerUsername();
         } else if (user.phone != null && !user.phone.isEmpty()) {
-            if (ExteraConfig.getHidePhoneNumber()) {
-                subtitleView.setText(LocaleController.getString(R.string.MobileHidden));
-            } else {
-                subtitleView.setText(PhoneFormat.getInstance().format("+" + user.phone));
-            }
+            subtitle = PhoneFormat.getInstance().format("+" + user.phone);
+            protect = ExteraConfig.getMeliorSpoilerPhone();
         } else {
-            subtitleView.setText(LocaleController.getString(R.string.NumberUnknown));
+            subtitle = LocaleController.getString(R.string.NumberUnknown);
+            protect = false;
         }
+        subtitleView.setProtectedValue(subtitle, protect);
+        subtitleView.setClickable(protect);
 
         var emojiStatusId = DialogObject.getEmojiStatusDocumentId(user.emoji_status);
         var isPremium = MessagesController.getInstance(currentAccount).isPremiumUser(user);
@@ -314,6 +347,10 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     public void updateProxyStatus() {
+        if (classicAppearance) {
+            proxyButton.setVisibility(GONE);
+            return;
+        }
         boolean enabled = SharedConfig.isProxyEnabled();
         int state = ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState();
         boolean connected = state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating;
@@ -400,10 +437,15 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     public void updateColors() {
-        nameView.setTextColor(Theme.getColor(COLOR_KEY_TEXT));
-        subtitleView.setTextColor(Theme.getColor(COLOR_KEY_SUBTITLE));
-        chevronView.setColorFilter(createColorFilter(COLOR_KEY_SUBTITLE));
-        themeToggleBg.setBackground(Theme.createRoundRectDrawable(dp(THEME_TOGGLE_RADIUS_DP), getThemeToggleBackgroundColor()));
+        int subtitleKey = classicAppearance ? Theme.key_chats_menuPhone : COLOR_KEY_SUBTITLE;
+        int classicBackground = Theme.getColor(Theme.key_chats_menuTopBackground);
+        setBackgroundColor(classicAppearance ? (classicBackground == 0
+                ? Theme.getColor(Theme.key_chats_menuTopBackgroundCats) : classicBackground) : Color.TRANSPARENT);
+        nameView.setTextColor(Theme.getColor(classicAppearance ? Theme.key_chats_menuName : COLOR_KEY_TEXT));
+        subtitleView.setTextColor(Theme.getColor(subtitleKey));
+        chevronView.setColorFilter(createColorFilter(subtitleKey));
+        themeToggleBg.setBackground(classicAppearance ? null
+                : Theme.createRoundRectDrawable(dp(THEME_TOGGLE_RADIUS_DP), getThemeToggleBackgroundColor()));
         lastProxyState = -1;
         lastProxyColor = -1;
         updateUserInfo();
@@ -433,8 +475,9 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     private void updateThemeToggleColors() {
-        applyThemeToggleColors(sunDrawable, Theme.getColor(COLOR_KEY_ICON));
-        themeToggleView.setColorFilter(createColorFilter(COLOR_KEY_ICON));
+        int colorKey = classicAppearance ? Theme.key_chats_menuName : COLOR_KEY_ICON;
+        applyThemeToggleColors(sunDrawable, Theme.getColor(colorKey));
+        themeToggleView.setColorFilter(createColorFilter(colorKey));
         themeToggleView.invalidate();
     }
 

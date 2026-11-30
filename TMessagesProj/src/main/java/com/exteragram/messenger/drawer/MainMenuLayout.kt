@@ -17,8 +17,10 @@
 package com.exteragram.messenger.drawer
 
 import com.exteragram.messenger.GSON
-import com.exteragram.messenger.config.hidden
+import com.exteragram.messenger.config.HIDE
+import com.exteragram.messenger.config.getMode
 import com.exteragram.messenger.editor
+import com.exteragram.messenger.meliorLegacyInterface
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.preferences
 import com.exteragram.messenger.utils.addIf
@@ -48,6 +50,19 @@ enum class MainMenuItem(val id: Int) {
 
 var mainMenuLayout = ArrayList<Int>()
 var mainMenuHiddenItems = ArrayList<Int>()
+
+private val classicDrawerLayout = listOf(
+    MainMenuItem.PROFILE,
+    MainMenuItem.BOTS,
+    MainMenuItem.DIVIDER,
+    MainMenuItem.NEW_GROUP,
+    MainMenuItem.CONTACTS,
+    MainMenuItem.CALLS,
+    MainMenuItem.SAVED,
+    MainMenuItem.SETTINGS,
+).map { it.id }
+
+fun getDrawerMenuLayout(): List<Int> = if (meliorLegacyInterface) classicDrawerLayout else mainMenuLayout
 
 internal fun loadMainMenuLayout() {
     val layoutJson = preferences.getString("mainMenuLayout", null)
@@ -108,19 +123,19 @@ fun saveMainMenuLayout() {
 
 fun getDefaultMainMenuLayout(): ArrayList<Int> = ArrayList<Int>().apply {
     add(MainMenuItem.ARCHIVE.id)
-    addIf(hidden(), MainMenuItem.PROFILE.id)
+    addIf(getMode() == HIDE, MainMenuItem.PROFILE.id)
     add(MainMenuItem.NEW_GROUP.id)
-    addIf(hidden(), MainMenuItem.CONTACTS.id)
+    addIf(getMode() == HIDE, MainMenuItem.CONTACTS.id)
     add(MainMenuItem.SAVED.id)
     add(MainMenuItem.FEED.id)
     add(MainMenuItem.WALLET.id)
     add(MainMenuItem.BOTS.id)
-    addIf(hidden(), MainMenuItem.SETTINGS.id)
+    addIf(getMode() == HIDE, MainMenuItem.SETTINGS.id)
 }
 
 fun ensureSettingsVisibility() {
     val settingsId = MainMenuItem.SETTINGS.id
-    if (!hidden()) return
+    if (getMode() != HIDE) return
     if (mainMenuLayout.contains(settingsId)) return
 
     mainMenuHiddenItems.remove(settingsId)

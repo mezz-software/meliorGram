@@ -48,7 +48,7 @@ public class SpeedPitchMenuItem {
     }
 
     public void update(boolean isMusic) {
-        final int visibility = isMusic && ExteraConfig.getNewPlayerStyle() ? View.VISIBLE : View.GONE;
+        final int visibility = isMusic && ExteraConfig.materialPlayerStyle() ? View.VISIBLE : View.GONE;
         gap.setVisibility(visibility);
         item.setVisibility(visibility);
         cell.setChecked(ExteraConfig.getPlayerSpeedPitch());

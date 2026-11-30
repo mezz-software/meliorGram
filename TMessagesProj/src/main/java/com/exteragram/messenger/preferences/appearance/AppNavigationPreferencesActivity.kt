@@ -208,8 +208,8 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         items.addIf(allowPredictive, UItem.asShadow(getString(R.string.PredictiveBackInfo)))
 
         items.add(UItem.asHeader(getString(R.string.AppNavigation)))
-        items.add(uCheck(AppNavigationItem.DRAWER.id, getString(R.string.NavigationDrawer), navigationDrawer, linkAlias = "navigationDrawer"))
-        items.addIf(navigationDrawer, uCheck(AppNavigationItem.IMMERSIVE_ANIMATION.id, getString(R.string.NavigationDrawerImmersiveAnimation), immersiveDrawerAnimation, linkAlias = "immersiveDrawerAnimation"))
+        items.add(uCheck(AppNavigationItem.DRAWER.id, getString(R.string.NavigationDrawer), navigationDrawerSetting, linkAlias = "navigationDrawer"))
+        items.addIf(navigationDrawerSetting, uCheck(AppNavigationItem.IMMERSIVE_ANIMATION.id, getString(R.string.NavigationDrawerImmersiveAnimation), immersiveDrawerAnimation, linkAlias = "immersiveDrawerAnimation"))
         items.add(UItem.asShadow(getString(R.string.NavigationDrawerInfo)))
 
         addMenuSection(items, adapter, getString(R.string.MainMenuItems), mainMenuLayout, true)
@@ -283,7 +283,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         if (sectionId == 0) {
             stableDividerIds.clear()
             stableDividerIds.addAll(newStableIds)
-            if (hidden()) {
+            if (getMode() == HIDE) {
                 val settingsId = MainMenuItem.SETTINGS.id
                 if (!newIds.contains(settingsId))
                     newIds.add(settingsId)
@@ -291,7 +291,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
             mainMenuLayout.clear()
             mainMenuLayout.addAll(newIds)
         } else if (sectionId == 1) {
-            if (hidden()) newIds.remove(MainMenuItem.SETTINGS.id)
+            if (getMode() == HIDE) newIds.remove(MainMenuItem.SETTINGS.id)
             mainMenuHiddenItems.clear()
             mainMenuHiddenItems.addAll(newIds)
         }
@@ -306,7 +306,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         if (navigationItem != null) {
             when (navigationItem) {
                 AppNavigationItem.DRAWER -> {
-                    toggleBooleanSettingAndRefresh(item) { navigationDrawer = it }
+                    toggleBooleanSettingAndRefresh(item) { navigationDrawerSetting = it }
                     notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
                     listView.adapter?.update(true)
                     parentLayout.rebuildFragments(0)
@@ -385,7 +385,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
             return
         }
 
-        if (hidden() && id == MainMenuItem.SETTINGS.id && mainMenuLayout.contains(id)) {
+        if (getMode() == HIDE && id == MainMenuItem.SETTINGS.id && mainMenuLayout.contains(id)) {
             BulletinFactory.of(this).createErrorBulletin(getString(R.string.MainMenuRemoveSettingsInfo)).show()
             return
         }
