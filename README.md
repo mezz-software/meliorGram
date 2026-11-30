@@ -1,23 +1,45 @@
-# meliorGram
+<div align="center">
+  <img src="TMessagesProj/src/main/res/mipmap-xxxhdpi/melior_launcher.png" width="96" height="96" alt="meliorGram">
+  <h1>meliorGram</h1>
+  <p>An unofficial Telegram client for Android by Mezz Software.</p>
+  <p><a href="#features">Features</a> · <a href="#building">Build from source</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="ROADMAP.md">Roadmap</a></p>
+</div>
 
-An unofficial Telegram client for Android by Mezz Software, based on
-[exteraGram](https://github.com/exteraSquad/exteraGram). The Android application ID is
-`com.melior.gram`.
+## Features
 
-Thanks to the [exteraGram team and contributors](https://github.com/exteraSquad/exteraGram)
-for the Android client, icon packs, and plugin engine that meliorGram builds on.
+Open **Settings → meliorGram Preferences** alongside exteraGram Preferences.
 
-See the [changelog](CHANGELOG.md) for changes and the [roadmap](ROADMAP.md) for development plans.
+| Area | What you can customize |
+| --- | --- |
+| Interface | Classic and modern layouts, Material You, settings density, launcher icons and icon packs |
+| Chats | Composer height, send animation, draft character counter, and folder labels |
+| Motion | Direction and strength of scroll blur, fade time, and the height and duration of typing effects |
+| Shortcuts | Saved Messages in Settings, its icon in the modern layout, and a dedicated account picker |
+| Privacy | Tap-to-reveal phone number, username and numeric ID |
+| Playground | Shake the screen, bounce Shvin, try visual glitches, and set the mascot as your profile photo |
+| Plugins | exteraGram’s existing plugin engine and [Python SDK](plugins-pysdk/README.md) in the Full build |
 
-## Interface and plugins
+The Android application ID is `com.melior.gram`. For the milestones and current platform status, see the [roadmap](ROADMAP.md).
 
-- **meliorGram Preferences** sits alongside exteraGram Preferences in Settings.
-- The app supports themes, icon packs and alternate launcher icons.
-- The Full build uses the existing exteraGram plugin engine and
-  [Python SDK](plugins-pysdk/README.md).
-- Classic mode is in development. Its reference is
-  [Telegram Android 12.3.1](https://github.com/DrKLO/Telegram/commit/d7deedfa33ddfa51c72a5634d1f07ad2d7ad58a4),
-  the published build before the February 2026 Android redesign.
+## Profile badges
+
+A .mbadge certificate contains a Telegram user ID, a role and an expiration date. The client
+checks the signature against Mezz Software's public key and matches the displayed profile's
+numeric ID before showing the badge. Importing the file leaves the Telegram account and its
+permissions unchanged.
+
+Each viewer imports the certificate on their own device in meliorGram Preferences. Importing it
+does not broadcast the badge to Telegram users, other meliorGram users or your other devices.
+The certificate can be copied and read. Sharing it reveals the assigned user ID, role and
+expiry. A copied certificate still shows the badge only on its original profile. A different
+ID, role or expiry requires a new signature. Offline certificates expire locally and the
+current client has no online revocation check.
+
+The private roster and signing key are stored separately from the APK and public repository.
+
+## Melior Network
+
+Melior Network is planned. Badge certificates currently live on the device.
 
 ## Editions
 
@@ -85,10 +107,13 @@ exteraGram are translated on [Crowdin](https://crowdin.com/project/exteralocales
 
 ## Thanks
 
+- [exteraGram](https://github.com/exteraSquad/exteraGram) for the Android client, icon packs, and plugin engine
 - [Telegram for Android](https://github.com/DrKLO/Telegram)
 - [Catogram](https://github.com/Catogram/Catogram)
 - [Nekogram](https://gitlab.com/Nekogram/Nekogram)
 - [OwlGram](https://github.com/OwlGramDev/OwlGram)
+
+The Android layout and motion work references [KernelSU Manager](https://github.com/tiann/KernelSU/tree/main/manager), [Miuix](https://github.com/compose-miuix-ui/miuix), [Fossify Gallery](https://github.com/FossifyOrg/Gallery) and [MargyT](https://git.narez.xyz/narezany/MargyT). meliorGram adapts those patterns to its Telegram UI components.
 
 ## License
 
