@@ -1,0 +1,46 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="288dp" android:height="288dp"
+            android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#123D38" android:pathData="M54,22 A32,32 0,1 1,54,86 A32,32 0,1 1,54,22 Z" />
+            <group android:name="flakes" android:pivotX="54" android:pivotY="54">
+            <path android:fillColor="#D9FAFF" android:pathData="M40,66 a2,2 0,1 0,0.01,0 Z M65,66 a1.6,1.6 0,1 0,0.01,0 Z M37,45 a2,2 0,1 0,0.01,0 Z M73,46 a2,2 0,1 0,0.01,0 Z M44,31 a1.5,1.5 0,1 0,0.01,0 Z M66,32 a1.5,1.5 0,1 0,0.01,0 Z" />
+            </group>
+            <group android:name="evergreen" android:pivotX="54" android:pivotY="68" android:scaleY="0.4">
+            <path android:fillColor="#77E6B1" android:pathData="M54,28 L65,41 H61 L70,51 H65 L75,63 H57 V70 H51 V63 H33 L43,51 H38 L47,41 H43 Z" />
+            </group>
+            <path android:name="garland" android:trimPathEnd="0" android:strokeColor="#ECFAF6" android:strokeWidth="1.55" android:strokeLineCap="round" android:pathData="M45,44 Q52,50 63,46 M41,53 Q53,59 68,54" />
+            <path android:name="star" android:fillAlpha="0" android:fillColor="#FFD989" android:pathData="M54,20 L56,24 L60,25 L57,28 L58,32 L54,30 L50,32 L51,28 L48,25 L52,24 Z" />
+        </vector>
+    </aapt:attr>
+    <target android:name="evergreen">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom=".4"
+                android:valueTo="1" android:valueType="floatType" android:startOffset="0"
+                android:duration="240" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="flakes">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="rotation" android:valueFrom="-30"
+                android:valueTo="0" android:valueType="floatType" android:startOffset="0"
+                android:duration="520" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="garland">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0"
+                android:valueTo="1" android:valueType="floatType" android:startOffset="190"
+                android:duration="180" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="star">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0"
+                android:valueTo="1" android:valueType="floatType" android:startOffset="350"
+                android:duration="140" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+</animated-vector>

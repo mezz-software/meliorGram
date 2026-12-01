@@ -65,7 +65,7 @@ class MeliorMotionActivity : MeliorPreferencesActivity() {
             Item.AXIS -> showListDialog(item, axes.values.map { getString(it) }.toTypedArray(), getString(R.string.MeliorAxis),
                 axes.keys.indexOf(meliorMotionBlurAxis).coerceAtLeast(0)) { meliorMotionBlurAxis = axes.keys.elementAt(it) }
             Item.RESET -> {
-                meliorScrollEntrance = true
+                meliorScrollEntrance = false
                 meliorMotionBlur = false
                 meliorMotionBlurAxis = "ALL"
                 meliorMotionBlurLevel = 35

@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.VideoView
 import com.exteragram.messenger.meliorSavedGlyph
+import com.exteragram.messenger.meliorShvinDrawable
+import com.exteragram.messenger.meliorWinterShvin
 import com.exteragram.messenger.meliorQuickAccounts
 import com.exteragram.messenger.meliorSettingsSavedMessages
 import com.exteragram.messenger.meliorSpoilerId
@@ -231,17 +233,30 @@ class MeliorSettingsActivity @JvmOverloads constructor(private val openedFromSet
 }
 
 private class MeliorShvinActivity : MeliorPreferencesActivity() {
+    private enum class Item { WINTER }
+    private var shvinImage: ImageView? = null
+
     override fun getTitle(): String = getString(R.string.MeliorShvin)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val shvin = ImageView(context).apply {
+        val shvin = (shvinImage ?: ImageView(context).also { shvinImage = it }).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageResource(R.drawable.melior_shvin)
+            setImageResource(meliorShvinDrawable())
             val padding = AndroidUtilities.dp(16f)
             setPadding(padding, padding, padding, padding)
             contentDescription = getString(R.string.MeliorShvin)
         }
+        items.add(uCheck(Item.WINTER, getString(R.string.MeliorWinterShvin), meliorWinterShvin))
         items.add(UItem.asCustom(shvin, 320))
         items.add(UItem.asShadow(getString(R.string.MeliorShvinCaption)))
+    }
+
+    override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (item.id == Item.WINTER.ordinal + 1) {
+            toggleBooleanSettingAndRefresh(item) {
+                meliorWinterShvin = it
+                shvinImage?.setImageResource(meliorShvinDrawable())
+            }
+        }
     }
 }

@@ -1,5 +1,4 @@
 package com.exteragram.messenger.preferences.appearance
-
 import com.exteragram.messenger.appicons.AppIconController
 import com.exteragram.messenger.meliorChatBlurStrength
 import com.exteragram.messenger.meliorChatOpacity
@@ -26,12 +25,10 @@ import com.exteragram.messenger.meliorSavedGlyph
 import org.json.JSONObject
 import java.io.InputStream
 import java.io.OutputStream
-
 internal object MeliorAppearanceBackup {
     private const val FORMAT = "meliorgram-appearance"
     private const val VERSION = 3
     private const val MAX_LENGTH = 16_384
-
     fun export(output: OutputStream) {
         val data = JSONObject()
             .put("format", FORMAT)
@@ -43,6 +40,8 @@ internal object MeliorAppearanceBackup {
             .put("designPreset", meliorDesignPreset.takeIf { it == "MATERIAL_YOU" }.orEmpty())
             .put("materialExtras", meliorMaterialExtras)
             .put("materialSeed", com.exteragram.messenger.meliorMaterialSeed)
+            .put("themeAccentSeed", com.exteragram.messenger.meliorThemeAccentSeed)
+            .put("winterSplash", com.exteragram.messenger.meliorWinterSplash)
             .put("kernelGlass", com.exteragram.messenger.meliorKernelGlass)
             .put("cardInset", com.exteragram.messenger.meliorCardInset)
             .put("cardRadius", com.exteragram.messenger.meliorCardRadius)
@@ -66,7 +65,6 @@ internal object MeliorAppearanceBackup {
             .put("glassStrength", meliorGlassStrength)
         output.write(data.toString(2).toByteArray(Charsets.UTF_8))
     }
-
     fun import(input: InputStream) {
         val bytes = ByteArray(MAX_LENGTH + 1)
         var length = 0
@@ -78,7 +76,6 @@ internal object MeliorAppearanceBackup {
         require(length in 1..MAX_LENGTH)
         val data = JSONObject(String(bytes, 0, length, Charsets.UTF_8))
         require(data.getString("format") == FORMAT && data.getInt("version") in 1..VERSION)
-
         val icon = AppIconController.findById(data.getString("launcherIcon"))
         val strength = data.getInt("chatBlurStrength").also { require(it in 25..150) }
         val opacity = data.getInt("chatOpacity").also { require(it in -1..100) }
@@ -91,12 +88,13 @@ internal object MeliorAppearanceBackup {
         val counter = data.choice("counterStyle", meliorCounterStyle, "DEFAULT", "RING", "TEXT")
         val composer = data.optInt("composerSize", meliorComposerSize).also { require(it == 0 || it in 44..60) }
         val glass = data.optInt("glassStrength", meliorGlassStrength).also { require(it in 75..150) }
-
         meliorChatBlurStrength = strength
         meliorChatOpacity = opacity
         meliorLegacyInterface = legacy
         meliorDesignPreset = design
         com.exteragram.messenger.meliorMaterialSeed = data.optInt("materialSeed", com.exteragram.messenger.meliorMaterialSeed)
+        com.exteragram.messenger.meliorThemeAccentSeed = data.optInt("themeAccentSeed", com.exteragram.messenger.meliorThemeAccentSeed)
+        com.exteragram.messenger.meliorWinterSplash = data.optBoolean("winterSplash", com.exteragram.messenger.meliorWinterSplash)
         com.exteragram.messenger.meliorKernelGlass = design != "MATERIAL_YOU" && data.optBoolean("kernelGlass", com.exteragram.messenger.meliorKernelGlass)
         com.exteragram.messenger.meliorCardInset = data.optInt("cardInset", com.exteragram.messenger.meliorCardInset).coerceIn(0, 28)
         com.exteragram.messenger.meliorCardRadius = data.optInt("cardRadius", com.exteragram.messenger.meliorCardRadius).coerceIn(0, 36)
@@ -125,7 +123,6 @@ internal object MeliorAppearanceBackup {
             AppIconController.setIcon(icon)
         }
     }
-
     private fun JSONObject.choice(key: String, original: String, vararg allowed: String): String =
         optString(key, original).also { require(it in allowed) }
 }

@@ -1670,4 +1670,10 @@
     <string name="MeliorCertStorageInfo">Certificates are linked to your Telegram account. You can export a copy to use on another device with the same account.</string>
     <string name="MeliorCertAccount">Telegram ID %1$s</string>
     <string name="MeliorCertPickerError">Android could not open the file picker.</string>
+    <string name="MeliorWinterSplash">New Year startup animation</string>
+    <string name="MeliorWinterSplashInfo">Shows a festive logo when opening meliorGram. Turn off to restore the usual animation.</string>
+    <string name="MeliorWinterShvin">New Year Shvin</string>
+    <string name="MeliorIconEvergreen">Evergreen</string>
+    <string name="MeliorIconWinterNight">Winter Night</string>
+    <string name="MeliorHolidayIconInfo">Festive meliorGram launcher icon.</string>
 </resources>

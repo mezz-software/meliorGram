@@ -35,4 +35,39 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
+    <style name="Theme.MeliorSplash.Classic.Regular" parent="Theme.MeliorSplash.Classic">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Day.Regular" parent="Theme.MeliorSplash.Day">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Dark.Regular" parent="Theme.MeliorSplash.Dark">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Night.Regular" parent="Theme.MeliorSplash.Night">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.Arctic.Regular" parent="Theme.MeliorSplash.Arctic">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.MonetLight.Regular" parent="Theme.MeliorSplash.MonetLight">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
+    <style name="Theme.MeliorSplash.MonetDark.Regular" parent="Theme.MeliorSplash.MonetDark">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/melior_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+
 </resources>

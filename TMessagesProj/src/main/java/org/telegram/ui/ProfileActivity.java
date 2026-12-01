@@ -14932,7 +14932,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (position == movedExteraBadgeRow) {
                         textCell.setTextAndIcon(getString(R.string.MeliorExteraBadge), R.drawable.extera_outline, position != infoEndRow);
                     } else if (position == meliorAccountsRow) {
-                        textCell.setTextAndIcon(LocaleController.getString(R.string.MeliorSwitchAccount), R.drawable.settings_account, true);
+                        textCell.setTextAndIcon(LocaleController.getString(R.string.MeliorSwitchAccount), R.drawable.melior_switch_accounts, true);
                     } else if (position == meliorSavedRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.SavedMessages), R.drawable.msg_saved, true);
                     } else if (position == notificationRow) {

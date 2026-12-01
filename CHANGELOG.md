@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.9b
+
+- Added an optional New Year startup animation and two festive launcher icons.
+- Added Winter Shvin with a switch back to the original mascot.
+- Restored the accent palette outside Material You.
+- Gave the quick account switcher a distinct icon.
+- Enabled forced snow and disabled scroll entrance by default. Existing switch choices are respected.
+
 ## 0.9.8b
 
 - Restored the animated startup logo. On Android 12 and later, the cold-start background follows the selected Telegram theme.

@@ -466,21 +466,27 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private int appliedSplashTheme;
 
-    private void updateSplashTheme() {
+    public void updateSplashTheme() {
         if (Build.VERSION.SDK_INT < 31) {
             return;
         }
         final Theme.ThemeInfo previous = Theme.getPreviousTheme();
         final Theme.ThemeInfo theme = previous != null ? previous : Theme.getActiveTheme();
+        final boolean winter = ExteraConfig.getMeliorWinterSplash();
         final int style = switch (theme.getKey()) {
-            case "Blue" -> R.style.Theme_MeliorSplash_Classic;
-            case "Day" -> R.style.Theme_MeliorSplash_Day;
-            case "Dark Blue" -> R.style.Theme_MeliorSplash_Dark;
-            case "Night" -> R.style.Theme_MeliorSplash_Night;
-            case "Arctic Blue" -> R.style.Theme_MeliorSplash_Arctic;
-            case "Monet Light" -> R.style.Theme_MeliorSplash_MonetLight;
-            case "Monet Dark" -> R.style.Theme_MeliorSplash_MonetDark;
-            default -> theme.isDark() ? R.style.Theme_MeliorSplash_Night : R.style.Theme_MeliorSplash_Day;
+            case "Blue" -> winter ? R.style.Theme_MeliorSplash_Classic : R.style.Theme_MeliorSplash_Classic_Regular;
+            case "Day" -> winter ? R.style.Theme_MeliorSplash_Day : R.style.Theme_MeliorSplash_Day_Regular;
+            case "Dark Blue" -> winter ? R.style.Theme_MeliorSplash_Dark : R.style.Theme_MeliorSplash_Dark_Regular;
+            case "Night" -> winter ? R.style.Theme_MeliorSplash_Night : R.style.Theme_MeliorSplash_Night_Regular;
+            case "Arctic Blue" -> winter ? R.style.Theme_MeliorSplash_Arctic : R.style.Theme_MeliorSplash_Arctic_Regular;
+            case "Monet Light" -> winter ? R.style.Theme_MeliorSplash_MonetLight : R.style.Theme_MeliorSplash_MonetLight_Regular;
+            case "Monet Dark" -> winter ? R.style.Theme_MeliorSplash_MonetDark : R.style.Theme_MeliorSplash_MonetDark_Regular;
+            default -> {
+                if (theme.isDark()) {
+                    yield winter ? R.style.Theme_MeliorSplash_Night : R.style.Theme_MeliorSplash_Night_Regular;
+                }
+                yield winter ? R.style.Theme_MeliorSplash_Day : R.style.Theme_MeliorSplash_Day_Regular;
+            }
         };
         if (appliedSplashTheme != style) {
             getSplashScreen().setSplashScreenTheme(style);

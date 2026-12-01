@@ -3,6 +3,7 @@ package com.exteragram.messenger.preferences.appearance
 import android.app.Activity
 import android.content.Intent
 import android.view.View
+import com.exteragram.messenger.meliorWinterSplash
 import com.exteragram.messenger.meliorChatBlurStrength
 import com.exteragram.messenger.meliorChatOpacity
 import com.exteragram.messenger.meliorComposerSize
@@ -28,7 +29,7 @@ import org.telegram.ui.Components.UniversalAdapter
 class MeliorAppearanceActivity : MeliorPreferencesActivity() {
     private enum class Item {
         STYLE, MATERIAL, MATERIAL_EXTRAS, DENSITY, MOTION, COMPOSER, SEND_MOTION, COUNTER, FOLDER_NAMES,
-        ACCENT, SPARKLES, KERNEL_GLASS, GLASS_STRENGTH, BLUR_STRENGTH, OPACITY, EXPORT, IMPORT,
+        ACCENT, SPARKLES, KERNEL_GLASS, GLASS_STRENGTH, BLUR_STRENGTH, OPACITY, EXPORT, IMPORT, WINTER_SPLASH,
     }
 
     private val density get() = linkedMapOf("DEFAULT" to R.string.Default,
@@ -50,9 +51,13 @@ class MeliorAppearanceActivity : MeliorPreferencesActivity() {
             subtext = getString(R.string.MeliorLayoutModeInfo)))
         items.add(uCheck(Item.MATERIAL, getString(R.string.MeliorPresetMaterial),
             meliorDesignPreset == "MATERIAL_YOU", subtext = getString(R.string.MeliorMaterialInfo)))
+        items.add(uButton(Item.ACCENT, getString(R.string.MeliorAccentPalette),
+            value = MeliorAccentPalette.label(), subtext = getString(R.string.MeliorAccentHint)))
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            items.add(uCheck(Item.WINTER_SPLASH, getString(R.string.MeliorWinterSplash), meliorWinterSplash,
+                subtext = getString(R.string.MeliorWinterSplashInfo)))
+        }
         if (meliorDesignPreset == "MATERIAL_YOU") {
-            items.add(uButton(Item.ACCENT, getString(R.string.MeliorAccentPalette),
-                value = MeliorAccentPalette.label(), subtext = getString(R.string.MeliorAccentHint)))
             items.add(uCheck(Item.MATERIAL_EXTRAS, getString(R.string.MeliorMaterialExtras), meliorMaterialExtras,
                 subtext = getString(R.string.MeliorMaterialExtrasInfo)))
             if (meliorMaterialExtras) {
@@ -144,6 +149,10 @@ class MeliorAppearanceActivity : MeliorPreferencesActivity() {
                 meliorDesignPreset = if (it) "MATERIAL_YOU" else ""
                 showRestartBulletin()
             }
+            Item.WINTER_SPLASH -> toggleBooleanSettingAndRefresh(item) {
+                meliorWinterSplash = it
+                (parentActivity as? org.telegram.ui.LaunchActivity)?.updateSplashTheme()
+            }
             Item.SPARKLES -> toggleBooleanSettingAndRefresh(item) { com.exteragram.messenger.meliorBadgeSparkles = it }
             Item.ACCENT -> MeliorAccentPalette.show(this) {
                 listView.adapter?.update(true)
@@ -210,6 +219,7 @@ class MeliorAppearanceActivity : MeliorPreferencesActivity() {
             } else {
                 requireNotNull(resolver.openInputStream(uri)).use {
                     MeliorAppearanceBackup.import(it)
+                    (parentActivity as? org.telegram.ui.LaunchActivity)?.updateSplashTheme()
                 }
                 listView.adapter?.update(true)
                 showRestartBulletin()

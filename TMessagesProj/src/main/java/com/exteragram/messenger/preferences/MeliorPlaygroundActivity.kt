@@ -13,6 +13,7 @@ import android.view.animation.BounceInterpolator
 import android.widget.ImageView
 import com.exteragram.messenger.meliorLabShake
 import com.exteragram.messenger.meliorLabStrength
+import com.exteragram.messenger.meliorShvinDrawable
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController.getString
@@ -46,6 +47,7 @@ class MeliorPlaygroundActivity : MeliorPreferencesActivity(), SensorEventListene
 
     override fun onResume() {
         super.onResume()
+        mascot.setImageResource(meliorShvinDrawable())
         updateSensor()
     }
 
@@ -192,7 +194,7 @@ class MeliorPlaygroundActivity : MeliorPreferencesActivity(), SensorEventListene
         val activity = parentActivity ?: return
         try {
             val destination = File(activity.cacheDir, "melior-shvin-avatar.jpg")
-            activity.resources.openRawResource(R.drawable.melior_shvin).use { source ->
+            activity.resources.openRawResource(meliorShvinDrawable()).use { source ->
                 destination.outputStream().use { source.copyTo(it) }
             }
             val dimensions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -210,7 +212,7 @@ class MeliorPlaygroundActivity : MeliorPreferencesActivity(), SensorEventListene
     }
 
     private fun image(context: Context) = ImageView(context).apply {
-        setImageResource(R.drawable.melior_shvin)
+        setImageResource(meliorShvinDrawable())
         scaleType = ImageView.ScaleType.FIT_CENTER
         contentDescription = getString(R.string.MeliorShvin)
     }

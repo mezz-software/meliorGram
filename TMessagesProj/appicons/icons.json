@@ -161,6 +161,28 @@
       "assetsOnly": true
     },
     {
+      "id": "melior_evergreen",
+      "titleRes": "MeliorIconEvergreen",
+      "descriptionRes": "MeliorHolidayIconInfo",
+      "authorName": "Mezz Software",
+      "color": "#0B4A3E",
+      "background": "@drawable/melior_evergreen_background",
+      "foreground": "@drawable/melior_evergreen_foreground",
+      "monochrome": "@drawable/melior_launcher_monochrome",
+      "legacy": false
+    },
+    {
+      "id": "melior_winter_night",
+      "titleRes": "MeliorIconWinterNight",
+      "descriptionRes": "MeliorHolidayIconInfo",
+      "authorName": "Mezz Software",
+      "color": "#243255",
+      "background": "@drawable/melior_winter_night_background",
+      "foreground": "@drawable/melior_winter_night_foreground",
+      "monochrome": "@drawable/melior_launcher_monochrome",
+      "legacy": false
+    },
+    {
       "id": "winter",
       "titleRes": "AppIconWinter",
       "descriptionRes": "AppIconWinterInfo",

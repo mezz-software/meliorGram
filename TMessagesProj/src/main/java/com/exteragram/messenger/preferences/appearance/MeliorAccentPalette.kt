@@ -12,6 +12,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.color.ColorRoles
 import com.exteragram.messenger.meliorMaterialEnabled
 import com.exteragram.messenger.meliorMaterialSeed
+import com.exteragram.messenger.meliorThemeAccentSeed
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController.getString
@@ -29,7 +30,18 @@ object MeliorAccentPalette {
         "Coral" to 0xCB515D, "Rose" to 0xAB4876, "Berry" to 0x983E80, "Orchid" to 0x9E62BE,
         "Lavender" to 0x9779D4, "Plum" to 0x79517D, "Graphite" to 0x596372)
     private fun hex(c: Int) = String.format(Locale.ROOT, "#%06X", c and 0xFFFFFF)
-    fun label() = if (meliorMaterialSeed == 0) getString(R.string.MeliorSystemAccent) else hex(meliorMaterialSeed)
+    private const val SYSTEM_ACCENT = 1
+
+    private fun selectedSeed(material: Boolean) = if (material) meliorMaterialSeed else meliorThemeAccentSeed
+
+    fun label(): String {
+        val material = meliorMaterialEnabled()
+        return when (val seed = selectedSeed(material)) {
+            0 -> getString(if (material) R.string.MeliorSystemAccent else R.string.Default)
+            SYSTEM_ACCENT -> getString(R.string.MeliorSystemAccent)
+            else -> hex(seed)
+        }
+    }
 
     private fun seedColor(seed: Int, dark: Boolean): Int {
         if (seed != 0) return seed or Color.BLACK
@@ -67,9 +79,13 @@ object MeliorAccentPalette {
         val tabContainer = key == Theme.key_chats_tabUnreadUnactiveBackground
         val tabSelector = key == Theme.key_actionBarTabSelector || key == Theme.key_profile_tabSelector
         val onFill = key == Theme.key_checkboxCheck || key == Theme.key_checkboxSquareCheck || key == Theme.key_chats_unreadCounterText || key == Theme.key_featuredStickers_buttonText || key == Theme.key_chats_actionIcon
-        if (!(surface || fill || ink || onFill || tabContainer || tabSelector) || !meliorMaterialEnabled()) return original
+        if (!(surface || fill || ink || onFill || tabContainer || tabSelector)) return original
+        val material = meliorMaterialEnabled()
+        val selected = selectedSeed(material)
+        if (!material && (selected == 0 || surface || key == Theme.key_actionBarDefaultIcon ||
+                key == Theme.key_glass_defaultIcon)) return original
         val dark = Theme.isCurrentThemeDark()
-        val seed = seedColor(meliorMaterialSeed, dark)
+        val seed = seedColor(if (selected == SYSTEM_ACCENT) 0 else selected, dark)
         val palette = roles(seed, dark)
         if (surface) return ColorUtils.blendARGB(original, palette.accentContainer, if (dark) .27f else .28f)
         if (tabContainer) return palette.accentContainer
@@ -79,6 +95,7 @@ object MeliorAccentPalette {
 
     fun show(fragment: BaseFragment, changed: () -> Unit) {
         val ctx = fragment.parentActivity ?: return
+        val material = meliorMaterialEnabled()
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20f), 0, dp(20f), 0) }
         val search = EditText(ctx).apply {
             setSingleLine()
@@ -97,18 +114,23 @@ object MeliorAccentPalette {
             val text = TextView(ctx).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setTextColor(fragment.getThemedColor(Theme.key_dialogTextBlack))
-                this.text = (if (seed == meliorMaterialSeed) "✓  " else "") + title
+                this.text = (if (seed == selectedSeed(material)) "✓  " else "") + title
                 textSize = 16f
                 compoundDrawablePadding = dp(12f)
                 val dot = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     val dark = Theme.isCurrentThemeDark()
-                    setColor(roles(seedColor(seed, dark), dark).accent)
+                    setColor(if (!material && seed == 0) fragment.getThemedColor(Theme.key_windowBackgroundWhiteBlueText)
+                        else roles(seedColor(if (seed == SYSTEM_ACCENT) 0 else seed, dark), dark).accent)
                     setStroke(dp(1f), fragment.getThemedColor(Theme.key_windowBackgroundWhiteGrayText))
                     setBounds(0, 0, dp(26f), dp(26f))
                 }
                 setCompoundDrawablesRelative(dot, null, null, null)
-                setOnClickListener { meliorMaterialSeed = seed; dialog.dismiss(); changed() }
+                setOnClickListener {
+                    if (material) meliorMaterialSeed = seed else meliorThemeAccentSeed = seed
+                    dialog.dismiss()
+                    changed()
+                }
             }
             rows.addView(text, -1, dp(46f))
         }
@@ -116,7 +138,9 @@ object MeliorAccentPalette {
             rows.removeAllViews()
             val q = query.trim()
             val system = getString(R.string.MeliorSystemAccent)
-            if (system.contains(q, true)) row(system, 0)
+            val default = getString(R.string.Default)
+            if (!material && default.contains(q, true)) row(default, 0)
+            if (system.contains(q, true)) row(system, if (material) 0 else SYSTEM_ACCENT)
             val custom = q.removePrefix("#")
             if (custom.matches(Regex("[0-9a-fA-F]{6}"))) row("#" + custom.uppercase(Locale.ROOT), custom.toInt(16) or Color.BLACK)
             presets.forEach { (name, rgb) ->

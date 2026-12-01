@@ -948,7 +948,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         if (ExteraConfig.getMeliorQuickAccounts() && UserConfig.getActivatedAccountsCount() > 1) {
             items.add(SettingCell.Factory.of(-4, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
-                R.drawable.settings_account, getString(R.string.MeliorSwitchAccount)));
+                R.drawable.melior_switch_accounts, getString(R.string.MeliorSwitchAccount)));
             items.add(UItem.asShadow(null));
         }
 

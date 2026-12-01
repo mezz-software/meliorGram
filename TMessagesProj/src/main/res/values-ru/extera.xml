@@ -1616,4 +1616,10 @@
     <string name="MeliorCertStorageInfo">Сертификат привязан к аккаунту Telegram. Экспортируй копию, чтобы использовать её на другом устройстве с этим же аккаунтом.</string>
     <string name="MeliorCertAccount">ID аккаунта Telegram %1$s</string>
     <string name="MeliorCertPickerError">Android не смог открыть выбор файла.</string>
+    <string name="MeliorWinterSplash">Новогодняя анимация запуска</string>
+    <string name="MeliorWinterSplashInfo">При открытии meliorGram показывает праздничный логотип. Выключи, чтобы вернуть обычную анимацию.</string>
+    <string name="MeliorWinterShvin">Новогодний Швин</string>
+    <string name="MeliorIconEvergreen">Хвойный</string>
+    <string name="MeliorIconWinterNight">Зимняя ночь</string>
+    <string name="MeliorHolidayIconInfo">Праздничная иконка meliorGram.</string>
 </resources>

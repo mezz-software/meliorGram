@@ -50,6 +50,7 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.web.SearchEngine
 import kotlin.math.ceil
@@ -246,7 +247,7 @@ var editingIconPackId by NullableStringPref(null)
 var avatarCorners by FloatPref(28.0f)
 var singleCornerRadius by BooleanPref(false)
 var dividerStyle by EnumPref(DividerStyle.LINE)
-var forceSnow by BooleanPref(false)
+var forceSnow by BooleanPref(true)
 var hideActionBarStatus by BooleanPref(false)
 var centerTitle by BooleanPref(false)
 var hideStories by BooleanPref(false)
@@ -321,7 +322,7 @@ var meliorDesignPreset by StringPref("")
 fun meliorMaterialEnabled(): Boolean = !meliorLegacyInterface && meliorDesignPreset == "MATERIAL_YOU"
 var meliorSettingsDensity by StringPref("DEFAULT")
 var meliorSettingsMotion by StringPref("DEFAULT")
-var meliorScrollEntrance by BooleanPref(true)
+var meliorScrollEntrance by BooleanPref(false)
 var meliorTypingEffects by BooleanPref(false)
 var meliorTypingSendPulse by BooleanPref(true)
 var meliorTypingLift by IntegerPref(3)
@@ -334,6 +335,11 @@ var meliorMotionBlurDecay by IntegerPref(70)
 var meliorMotionBlurAxis by StringPref("ALL")
 var meliorMaterialExtras by BooleanPref(true)
 var meliorMaterialSeed by IntegerPref(0)
+var meliorThemeAccentSeed by IntegerPref(0)
+var meliorWinterSplash by BooleanPref(true)
+var meliorWinterShvin by BooleanPref(true)
+
+fun meliorShvinDrawable() = if (meliorWinterShvin) R.drawable.melior_shvin_winter else R.drawable.melior_shvin
 var meliorKernelGlass by BooleanPref(false)
 fun meliorDockEnabled() = meliorKernelGlass && !meliorMaterialEnabled() && !meliorLegacyInterface && android.os.Build.VERSION.SDK_INT >= 33
 var meliorAutoUpdate by BooleanPref(true)
